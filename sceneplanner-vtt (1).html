@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScenePlanner VTT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg-base:#0a0c10;--bg-surface:#12151c;--bg-overlay:#1a1e28;--bg-elevated:#252a38;--bg-sunken:#06080a;
+  --border:#2a3040;--border-subtle:#1e2430;--border-accent:rgba(180,140,100,0.3);
+  --text:#e8e4df;--text-secondary:#a09890;--text-muted:#6a6560;
+  --accent:#c9a87c;--accent-dim:rgba(201,168,124,0.15);--accent-glow:rgba(201,168,124,0.4);
+  --blue:#7eb8da;--green:#8bc98b;--yellow:#dab86b;--orange:#da9057;--red:#da6b6b;--pink:#c98bb8;--cyan:#7bcac9;--purple:#a88bc9;
+  --radius:8px;--radius-lg:12px;--radius-xl:16px;
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.3);--shadow-md:0 4px 16px rgba(0,0,0,0.4);--shadow-lg:0 8px 32px rgba(0,0,0,0.5);
+  --font-display:'Cinzel',serif;--font-body:'Crimson Pro',Georgia,serif;--font-mono:'JetBrains Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg-base);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.6}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--bg-base)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px;border:2px solid var(--bg-base)}::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+button{font-family:inherit;cursor:pointer;transition:all 0.2s ease}
+input,textarea,select{font-family:var(--font-body)}
+.app{display:grid;grid-template-columns:260px 1fr 360px;grid-template-rows:auto 1fr;height:100vh;background:linear-gradient(135deg,var(--bg-base) 0%,#0d1018 100%)}
+.topbar{grid-column:1/-1;background:linear-gradient(180deg,var(--bg-surface) 0%,var(--bg-overlay) 100%);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--accent);letter-spacing:2px;text-shadow:0 0 20px var(--accent-glow)}
+.logo::before{content:'⚔';margin-right:10px;font-size:18px}
+.topbar-center{display:flex;gap:4px;background:var(--bg-sunken);border-radius:var(--radius);padding:4px;border:1px solid var(--border-subtle)}
+.view-btn{padding:8px 16px;border:none;background:transparent;color:var(--text-muted);font-size:13px;font-family:var(--font-body);border-radius:6px;letter-spacing:0.5px}
+.view-btn:hover{color:var(--text);background:var(--bg-overlay)}
+.view-btn.active{background:linear-gradient(135deg,var(--accent) 0%,#a88a5c 100%);color:var(--bg-base);font-weight:600}
+.topbar-actions{display:flex;gap:8px}
+.btn{padding:8px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg-overlay);color:var(--text);font-size:13px;font-family:var(--font-body);letter-spacing:0.3px}
+.btn:hover{background:var(--bg-elevated);border-color:var(--accent);box-shadow:0 0 12px var(--accent-dim)}
+.btn-primary{background:linear-gradient(135deg,var(--accent) 0%,#a88a5c 100%);border:none;color:var(--bg-base);font-weight:600}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px var(--accent-glow)}
+.btn-sm{padding:6px 10px;font-size:12px}
+.btn-xs{padding:4px 8px;font-size:11px}
+.btn-icon{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+.btn-ghost{background:transparent;border-color:transparent}
+.btn-ghost:hover{background:var(--bg-overlay);border-color:var(--border)}
+.btn-danger{border-color:var(--red);color:var(--red)}
+.btn-danger:hover{background:rgba(218,107,107,0.15)}
+.left-panel{background:var(--bg-surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.panel-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(180deg,var(--bg-overlay) 0%,var(--bg-surface) 100%)}
+.panel-title{font-family:var(--font-display);font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px}
+.tree-container{flex:1;overflow-y:auto;padding:12px}
+.tree-item{display:flex;align-items:center;padding:8px 10px;border-radius:var(--radius);cursor:pointer;gap:8px;margin-bottom:4px;color:var(--text-secondary);font-size:13px;transition:all 0.15s;border:1px solid transparent}
+.tree-item:hover{background:var(--bg-overlay);color:var(--text);border-color:var(--border-subtle)}
+.tree-item.active{background:var(--accent-dim);color:var(--accent);border-color:var(--border-accent)}
+.tree-toggle{width:16px;height:16px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:10px;flex-shrink:0;transition:transform 0.2s}
+.tree-toggle.expanded{transform:rotate(90deg)}
+.tree-icon{font-size:14px;flex-shrink:0}
+.tree-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.tree-children{margin-left:20px;border-left:1px solid var(--border-subtle);padding-left:8px}
+.tree-children.collapsed{display:none}
+.canvas-container{flex:1;overflow:auto;background:var(--bg-base);position:relative;display:none}
+.canvas-container::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,var(--border-subtle) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;opacity:0.5}
+.canvas-container.active{display:block}
+.canvas-breadcrumbs{position:absolute;top:12px;left:12px;z-index:10;display:flex;align-items:center;gap:8px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:13px}
+.canvas-crumb{color:var(--text-muted);cursor:pointer}
+.canvas-crumb:hover{color:var(--accent)}
+.canvas-crumb.current{color:var(--text);font-weight:600;cursor:default}
+.canvas-crumb-sep{color:var(--text-muted);font-size:10px}
+.canvas-toolbar{position:absolute;top:12px;right:12px;z-index:10;display:flex;gap:6px}
+.canvas{position:relative;width:4000px;height:3000px}
+.canvas-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.canvas-svg.drawing-mode{pointer-events:auto;cursor:crosshair}
+.connection-line{stroke:var(--border);stroke-width:2;fill:none;stroke-dasharray:8,4;opacity:0.6;transition:all 0.2s}
+.connection-line:hover{stroke:var(--accent);opacity:1;stroke-width:3}
+.connection-line.hierarchy{stroke:var(--purple);stroke-dasharray:none;opacity:0.4}
+.connection-line.thread{stroke:var(--cyan);stroke-dasharray:none;opacity:0.7;pointer-events:auto;cursor:pointer}
+.canvas-node{position:absolute;min-width:180px;max-width:240px;background:var(--bg-surface);border:2px solid var(--border);border-radius:var(--radius-lg);cursor:grab;user-select:none;transition:all 0.2s;box-shadow:var(--shadow-sm);z-index:2}
+.canvas-node:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);border-color:var(--accent)}
+.canvas-node.selected{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim),var(--shadow-lg)}
+.canvas-node.connect-source{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(123,202,201,0.3)}
+.canvas-node-color{height:6px;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+.canvas-node-body{padding:14px 16px}
+.canvas-node-type{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+.canvas-node-name{font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--text);margin-top:4px;line-height:1.3}
+.canvas-node-meta{display:flex;gap:8px;margin-top:8px;font-size:11px;color:var(--text-muted)}
+.canvas-node-badge{padding:2px 8px;background:var(--bg-overlay);border-radius:10px;font-family:var(--font-mono)}
+.canvas-node-actions{display:flex;gap:4px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle)}
+.detail-panel{background:var(--bg-base);overflow-y:auto;display:none;flex-direction:column}
+.detail-panel.active{display:flex}
+.breadcrumbs{padding:12px 24px;background:linear-gradient(180deg,var(--bg-surface) 0%,var(--bg-overlay) 100%);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-size:13px}
+.breadcrumb{color:var(--text-muted);cursor:pointer}
+.breadcrumb:hover{color:var(--accent)}
+.breadcrumb.current{color:var(--text);font-weight:600}
+.breadcrumb-sep{color:var(--text-muted);font-size:10px}
+.node-content{flex:1;padding:28px;max-width:900px;margin:0 auto;width:100%}
+.node-header{margin-bottom:28px}
+.node-type-badge{padding:4px 12px;border-radius:14px;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:0.5px}
+.node-title{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--text);border:none;background:transparent;width:100%;padding:0;letter-spacing:1px;margin-top:8px}
+.node-title:focus{outline:none;border-bottom:2px solid var(--accent)}
+.node-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.content-section{margin-bottom:32px}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.section-title{font-family:var(--font-display);font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px}
+.section-line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+.section-actions{display:flex;gap:6px}
+.read-aloud{background:linear-gradient(135deg,rgba(218,184,107,0.08),rgba(218,184,107,0.03));border-left:4px solid var(--yellow);padding:20px 24px;border-radius:0 var(--radius-lg) var(--radius-lg) 0;font-size:16px;line-height:1.9;font-style:italic;color:var(--text-secondary);min-height:100px;position:relative}
+.read-aloud::before{content:'"';position:absolute;top:8px;left:12px;font-size:48px;color:var(--yellow);opacity:0.3;font-family:Georgia,serif}
+.read-aloud:focus{outline:none;color:var(--text)}
+.rich-text{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;min-height:100px;line-height:1.7;color:var(--text-secondary);font-size:14px}
+.rich-text:focus{outline:none;border-color:var(--accent);color:var(--text);box-shadow:0 0 0 3px var(--accent-dim)}
+.macro{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:13px;cursor:pointer;font-style:normal;font-family:var(--font-mono);transition:all 0.15s}
+.macro:hover{transform:scale(1.05)}
+.macro-roll{background:rgba(139,201,139,0.2);color:var(--green)}
+.macro-creature{background:rgba(218,107,107,0.2);color:var(--red)}
+.macro-item{background:rgba(218,184,107,0.2);color:var(--yellow)}
+.creature-list{display:flex;flex-direction:column;gap:8px}
+.creature-card{display:flex;align-items:center;gap:12px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer;transition:all 0.2s}
+.creature-card:hover{border-color:var(--red)}
+.creature-icon{width:42px;height:42px;background:linear-gradient(135deg,rgba(218,107,107,0.2),rgba(218,107,107,0.1));border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:20px}
+.creature-info{flex:1;min-width:0}
+.creature-name{font-weight:600;color:var(--text);font-size:14px}
+.creature-stats{font-family:var(--font-mono);font-size:12px;color:var(--text-muted);margin-top:2px}
+.children-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.child-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;cursor:pointer;text-align:center;transition:all 0.2s}
+.child-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.child-card-icon{font-size:28px;margin-bottom:8px}
+.child-card-name{font-weight:600;color:var(--text);font-size:13px}
+.child-card-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);margin-top:4px}
+.add-child-card{border-style:dashed;color:var(--text-muted)}
+.add-child-card:hover{border-color:var(--accent);color:var(--accent)}
+.inventory-section{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.inventory-header{padding:12px 16px;background:linear-gradient(180deg,var(--bg-overlay) 0%,var(--bg-surface) 100%);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.inventory-title{font-family:var(--font-display);font-size:11px;font-weight:600;color:var(--yellow);text-transform:uppercase;letter-spacing:1px}
+.inventory-items{padding:12px;min-height:70px}
+.inventory-empty{text-align:center;padding:20px;color:var(--text-muted);font-size:13px;font-style:italic}
+.loot-item-card{background:var(--bg-overlay);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;overflow:hidden;transition:all 0.2s}
+.loot-item-card:hover{border-color:var(--yellow)}
+.loot-item-header{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.loot-item-header:hover{background:var(--bg-elevated)}
+.loot-item-icon{font-size:20px}
+.loot-item-info{flex:1;min-width:0}
+.loot-item-name{font-weight:600;color:var(--text);font-size:14px}
+.loot-item-meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);margin-top:3px}
+.loot-item-detail{padding:0 14px;max-height:0;overflow:hidden;transition:all 0.25s ease-out;border-top:1px solid transparent}
+.loot-item-detail.expanded{max-height:600px;padding:14px;border-top-color:var(--border);background:var(--bg-surface)}
+.loot-item-summary{font-size:13px;font-weight:500;color:var(--yellow);margin-bottom:10px;padding:8px 12px;background:rgba(218,184,107,0.1);border-radius:var(--radius)}
+.rarity-badge{padding:3px 8px;border-radius:10px;font-family:var(--font-mono);font-size:10px;font-weight:600;text-transform:uppercase}
+.rarity-badge.common{background:rgba(106,101,96,0.2);color:var(--text-muted)}
+.rarity-badge.uncommon{background:rgba(139,201,139,0.2);color:var(--green)}
+.rarity-badge.rare{background:rgba(126,184,218,0.2);color:var(--blue)}
+.rarity-badge.very-rare{background:rgba(168,139,201,0.2);color:var(--purple)}
+.rarity-badge.legendary{background:rgba(218,184,107,0.2);color:var(--yellow)}
+.right-panel{background:var(--bg-surface);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.tools-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg-overlay)}
+.tools-tab{flex:1;padding:12px;text-align:center;font-size:16px;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s}
+.tools-tab:hover{color:var(--text);background:var(--bg-elevated)}
+.tools-tab.active{color:var(--accent);border-bottom-color:var(--accent);background:var(--bg-surface)}
+.tools-body{flex:1;overflow-y:auto}
+.tools-content{display:none;padding:16px}
+.tools-content.active{display:block}
+.library-search{display:flex;gap:8px;margin-bottom:12px}
+.search-input{flex:1;padding:10px 14px;background:var(--bg-sunken);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:var(--font-body)}
+.search-input:focus{outline:none;border-color:var(--accent)}
+.search-input::placeholder{color:var(--text-muted)}
+.library-filters{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.filter-btn{padding:6px 10px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font-size:11px;font-family:var(--font-mono)}
+.filter-btn:hover,.filter-btn.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.library-results{display:flex;flex-direction:column;gap:8px}
+.library-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg-overlay);border-radius:var(--radius);cursor:grab;font-size:13px;border:1px solid transparent;transition:all 0.2s}
+.library-item:hover{background:var(--bg-elevated);border-color:var(--border)}
+.library-item-icon{font-size:18px}
+.library-item-info{flex:1;min-width:0}
+.library-item-name{font-weight:500;color:var(--text)}
+.library-item-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-muted)}
+.dice-result{text-align:center;padding:24px;background:linear-gradient(135deg,var(--bg-overlay),var(--bg-elevated));border-radius:var(--radius-lg);margin-bottom:16px;border:1px solid var(--border)}
+.dice-total{font-family:var(--font-display);font-size:48px;font-weight:700;color:var(--accent)}
+.dice-total.crit{color:var(--yellow);text-shadow:0 0 20px rgba(218,184,107,0.5)}
+.dice-total.fail{color:var(--red);text-shadow:0 0 20px rgba(218,107,107,0.5)}
+.dice-breakdown{font-family:var(--font-mono);font-size:12px;color:var(--text-muted);margin-top:6px}
+.dice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.dice-btn{padding:14px 10px;background:var(--bg-overlay);border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-display);font-weight:600;color:var(--text);font-size:14px}
+.dice-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.dddice-setup{background:var(--bg-overlay);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:16px}
+.dddice-setup-title{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.dddice-status{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.dddice-status.connected{background:var(--green)}
+.combat-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.combat-round{font-family:var(--font-display);font-size:14px;color:var(--accent);font-weight:600}
+.combatant{background:var(--bg-overlay);border-radius:var(--radius);margin-bottom:8px;overflow:hidden;border-left:4px solid var(--border)}
+.combatant.enemy{border-left-color:var(--red)}
+.combatant.ally{border-left-color:var(--green)}
+.combatant.player{border-left-color:var(--blue)}
+.combatant.active{background:rgba(139,201,139,0.1)}
+.combatant-row{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;font-size:13px}
+.combatant-init{width:28px;height:28px;background:var(--bg-surface);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:12px;color:var(--yellow);border:1px solid var(--border)}
+.combatant-info{flex:1;min-width:0}
+.combatant-name{font-weight:500}
+.combatant-meta{font-family:var(--font-mono);font-size:11px;color:var(--text-muted)}
+.hp-bar{width:60px;height:6px;background:var(--bg-sunken);border-radius:4px;overflow:hidden}
+.hp-fill{height:100%;background:var(--green);transition:width 0.3s}
+.hp-fill.low{background:var(--yellow)}
+.hp-fill.critical{background:var(--red)}
+.combatant-hp{font-family:var(--font-mono);font-size:11px;font-weight:600;min-width:50px;text-align:right}
+.hp-input{width:42px;padding:4px;background:var(--bg-sunken);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--font-mono);font-size:11px;text-align:center}
+.hp-input:focus{outline:none;border-color:var(--accent)}
+.gen-types{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.gen-type-btn{padding:12px 8px;background:var(--bg-overlay);border:1px solid var(--border);border-radius:var(--radius);text-align:center;font-size:11px;color:var(--text-muted)}
+.gen-type-btn:hover{border-color:var(--accent);color:var(--text)}
+.gen-type-btn.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.gen-type-btn span{display:block;font-size:20px;margin-bottom:4px}
+.settings-section{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.settings-title{font-family:var(--font-display);font-size:12px;font-weight:600;color:var(--accent);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px}
+.settings-label{display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px}
+.settings-row{display:flex;gap:8px;flex-wrap:wrap}
+.wizard-step{margin-bottom:20px}
+.wizard-step-title{font-family:var(--font-display);font-size:14px;color:var(--accent);margin-bottom:10px}
+.wizard-step-desc{font-size:13px;color:var(--text-muted);margin-bottom:12px}
+.wizard-options{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.wizard-options.cols-3{grid-template-columns:repeat(3,1fr)}
+.wizard-options.cols-4{grid-template-columns:repeat(4,1fr)}
+.wizard-option{padding:12px;background:var(--bg-overlay);border:2px solid var(--border);border-radius:var(--radius);cursor:pointer;text-align:center;transition:all 0.2s}
+.wizard-option:hover{border-color:var(--accent);background:var(--bg-elevated)}
+.wizard-option.selected{border-color:var(--accent);background:var(--accent-dim)}
+.wizard-option-icon{font-size:24px;margin-bottom:6px}
+.wizard-option-label{font-weight:600;font-size:13px}
+.wizard-option-desc{font-size:11px;color:var(--text-muted);margin-top:4px}
+.wizard-progress{display:flex;gap:4px;margin-bottom:20px}
+.wizard-progress-step{flex:1;height:4px;background:var(--border);border-radius:2px}
+.wizard-progress-step.active{background:var(--accent)}
+.wizard-progress-step.complete{background:var(--green)}
+.gen-log{background:var(--bg-sunken);border:1px solid var(--border);border-radius:var(--radius);padding:12px;max-height:200px;overflow-y:auto;font-family:var(--font-mono);font-size:11px;color:var(--text-muted)}
+.gen-log-item{padding:4px 0;border-bottom:1px solid var(--border-subtle)}
+.gen-log-item:last-child{border-bottom:none}
+.gen-log-item.success{color:var(--green)}
+.gen-log-item.error{color:var(--red)}
+.gen-log-item.working{color:var(--yellow)}
+.role-tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;font-family:var(--font-mono);margin-right:4px}
+.role-brute{background:rgba(218,107,107,0.2);color:var(--red)}
+.role-skirmisher{background:rgba(218,144,87,0.2);color:var(--orange)}
+.role-artillery{background:rgba(168,139,201,0.2);color:var(--purple)}
+.role-controller{background:rgba(123,202,201,0.2);color:var(--cyan)}
+.role-leader{background:rgba(218,184,107,0.2);color:var(--yellow)}
+.role-solo{background:rgba(201,139,184,0.2);color:var(--pink)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-xl);max-width:750px;width:100%;max-height:85vh;overflow:hidden;display:flex;flex-direction:column}
+.modal.modal-lg{max-width:900px}
+.modal-header{padding:18px 24px;border-bottom:1px solid var(--border);font-family:var(--font-display);font-size:18px;font-weight:600;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,var(--bg-overlay),var(--bg-surface))}
+.modal-body{flex:1;overflow-y:auto;padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;background:var(--bg-overlay)}
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:2000}
+.toast{background:var(--bg-surface);border:1px solid var(--green);border-radius:var(--radius);padding:14px 18px;margin-top:8px;box-shadow:var(--shadow-lg);animation:toastIn 0.4s ease}
+.toast.crit{border-color:var(--yellow)}
+.toast.fail{border-color:var(--red)}
+.toast-title{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);text-transform:uppercase}
+.toast-value{font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--green)}
+.toast.crit .toast-value{color:var(--yellow)}
+.toast.fail .toast-value{color:var(--red)}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
+.stat-block{font-size:13px}
+.stat-block-header{border-bottom:2px solid var(--red);padding-bottom:8px;margin-bottom:14px}
+.stat-block-name{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--red)}
+.stat-block-meta{font-size:12px;color:var(--text-secondary);font-style:italic}
+.stat-row{margin-bottom:8px}
+.stat-label{color:var(--red);font-weight:600}
+.ability-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:var(--bg-overlay);padding:14px;border-radius:var(--radius);margin:14px 0;border:1px solid var(--border)}
+.ability-item{text-align:center;cursor:pointer;padding:6px;border-radius:6px}
+.ability-item:hover{background:var(--accent-dim)}
+.ability-label{font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--cyan)}
+.ability-score{font-family:var(--font-display);font-weight:700;font-size:15px}
+.ability-mod{font-family:var(--font-mono);font-size:11px;color:var(--text-muted)}
+.trait-block{margin:8px 0;padding:10px 14px;background:var(--bg-overlay);border-radius:var(--radius);border-left:3px solid var(--purple)}
+.trait-name{font-weight:600;font-style:italic;color:var(--accent)}
+.action-section{margin-top:16px}
+.action-title{font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--orange);border-bottom:1px solid var(--orange);padding-bottom:6px;margin-bottom:10px}
+.action-block{margin:8px 0}
+.action-name{font-weight:600;font-style:italic}
+.action-btn{padding:3px 8px;font-family:var(--font-mono);font-size:10px;border-radius:4px;border:none;cursor:pointer;margin-left:6px}
+.action-btn.atk{background:var(--red);color:#fff}
+.action-btn.dmg{background:var(--green);color:#fff}
+#dddiceCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1500}
+@media(max-width:1100px){
+  .app{grid-template-columns:1fr}
+  .left-panel,.right-panel{display:none;position:fixed;top:56px;bottom:56px;width:300px;z-index:100}
+  .left-panel{left:0}
+  .right-panel{right:0;width:340px}
+  .left-panel.show,.right-panel.show{display:flex}
+  .mobile-nav{display:flex!important}
+}
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg-surface);border-top:1px solid var(--border);padding:8px;justify-content:space-around;z-index:100}
+.mobile-nav button{background:none;border:none;color:var(--text-muted);font-size:20px;padding:10px 16px}
+.mobile-nav button.active{color:var(--accent)}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo">ScenePlanner</div>
+    <div class="topbar-center">
+      <button class="view-btn active" onclick="setView('canvas')">🗺️ Thread</button>
+      <button class="view-btn" onclick="setView('detail')">📄 Detail</button>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm btn-primary" onclick="createRootNode()">+ Node</button>
+      <button class="btn btn-sm btn-ghost" onclick="exportData()">💾</button>
+      <button class="btn btn-sm btn-ghost" onclick="importData()">📂</button>
+    </div>
+  </div>
+  <div class="left-panel" id="leftPanel">
+    <div class="panel-header">
+      <span class="panel-title">📁 Nodes</span>
+      <button class="btn btn-xs btn-primary" onclick="createRootNode()">+</button>
+    </div>
+    <div class="tree-container" id="treeContainer"></div>
+  </div>
+  <div class="canvas-container active" id="canvasContainer">
+    <div class="canvas-breadcrumbs" id="canvasBreadcrumbs"></div>
+    <div class="canvas-toolbar">
+      <button class="btn btn-sm" id="connectModeBtn" onclick="toggleConnectMode()">🔗 Connect</button>
+      <button class="btn btn-sm" onclick="zoomOutCanvas()">⬆️ Up</button>
+<script>
+// === STATE ===
+var state={nodes:{},rootNodes:[],currentNode:null,library:[],combat:{combatants:[],turn:0,round:1},view:'canvas',canvasRoot:null,threads:[]};
+var settings={partyLevel:5,partySize:4};var currentGenType='monster';var libraryFilter='all';var searchCache={};var draggedNode=null;var dddice=null;var dddiceReady=false;
+var connectMode=false;var connectSource=null;
+var dungeonWizard={step:0,config:{}};
+var encounterWizard={step:0,config:{}};
+
+function init(){
+  var saved=localStorage.getItem('sceneplanner3');
+  if(saved){try{state=JSON.parse(saved);state.nodes=state.nodes||{};state.rootNodes=state.rootNodes||[];state.library=state.library||[];state.combat=state.combat||{combatants:[],turn:0,round:1};state.threads=state.threads||[];}catch(e){}}
+  var apiKey=localStorage.getItem('claudeApiKey');
+  if(apiKey){document.getElementById('apiKey').value=apiKey;document.getElementById('settingsApiKey').value=apiKey;}
+  var savedSettings=localStorage.getItem('scenePlannerSettings');
+  if(savedSettings){try{settings=JSON.parse(savedSettings);}catch(e){}}
+  document.getElementById('settingsPartyLevel').value=settings.partyLevel||5;
+  document.getElementById('settingsPartySize').value=settings.partySize||4;
+  var dddiceKey=localStorage.getItem('dddiceApiKey');if(dddiceKey)document.getElementById('dddiceApiKey').value=dddiceKey;
+  var dddiceRoom=localStorage.getItem('dddiceRoom');if(dddiceRoom)document.getElementById('dddiceRoom').value=dddiceRoom;
+  renderTree();renderCanvas();renderLibrary();renderCombat();updateStats();
+  if(state.currentNode)renderNodeDetail(state.currentNode);
+  initDddice();
+}
+function saveState(){localStorage.setItem('sceneplanner3',JSON.stringify(state));updateStats();}
+function saveApiKey(){var k=document.getElementById('apiKey').value.trim();localStorage.setItem('claudeApiKey',k);document.getElementById('settingsApiKey').value=k;}
+function saveSettingsApiKey(){var k=document.getElementById('settingsApiKey').value.trim();localStorage.setItem('claudeApiKey',k);document.getElementById('apiKey').value=k;}
+function saveSettings(){settings.partyLevel=parseInt(document.getElementById('settingsPartyLevel').value)||5;settings.partySize=parseInt(document.getElementById('settingsPartySize').value)||4;localStorage.setItem('scenePlannerSettings',JSON.stringify(settings));}
+function updateStats(){document.getElementById('statsNodes').textContent=Object.keys(state.nodes).length;document.getElementById('statsLibrary').textContent=state.library.length;}
+function saveDddiceKey(){localStorage.setItem('dddiceApiKey',document.getElementById('dddiceApiKey').value.trim());initDddice();}
+function saveDddiceRoom(){localStorage.setItem('dddiceRoom',document.getElementById('dddiceRoom').value.trim());}
+async function initDddice(){var apiKey=localStorage.getItem('dddiceApiKey');var statusEl=document.getElementById('dddiceStatus');if(!apiKey){statusEl.classList.remove('connected');dddiceReady=false;return;}try{if(!window.ThreeDDice){var script=document.createElement('script');script.type='module';script.textContent="import{ThreeDDice}from'https://cdn.dddice.com/dddice-browser-js/0.3.1/dddice.js';window.ThreeDDice=ThreeDDice;window.dispatchEvent(new Event('dddice-loaded'));";document.head.appendChild(script);await new Promise((res,rej)=>{var t=setTimeout(()=>rej(new Error('timeout')),5000);window.addEventListener('dddice-loaded',()=>{clearTimeout(t);res();},{once:true});});}var canvas=document.getElementById('dddiceCanvas');if(!canvas||!window.ThreeDDice)throw new Error('not available');dddice=new window.ThreeDDice(canvas,apiKey);await dddice.start();dddiceReady=true;statusEl.classList.add('connected');toast('dddice','Connected!');}catch(e){console.error('dddice:',e);statusEl.classList.remove('connected');dddiceReady=false;}}
+
+// === HELPERS ===
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function extractJSON(t){var m=t.match(/\[[\s\S]*\]/);if(m){try{return JSON.parse(m[0]);}catch(e){}}m=t.match(/\{[\s\S]*\}/);if(m){try{return JSON.parse(m[0]);}catch(e){}}try{return JSON.parse(t);}catch(e){}return null;}
+function parseMacros(t){if(!t)return'';return esc(t).replace(/@roll\[([^\]]+)\]/g,'<span class="macro macro-roll" onclick="macroRoll(\'$1\')">🎲 $1</span>').replace(/@creature\[([^\]]+)\]/g,'<span class="macro macro-creature">🐉 $1</span>').replace(/@item\[([^\]]+)\]/g,'<span class="macro macro-item">💎 $1</span>');}
+function getNodeColor(t){var c={dungeon:'var(--purple)',location:'var(--blue)',room:'var(--cyan)',combat:'var(--red)',npc:'var(--green)',quest:'var(--yellow)',scene:'var(--orange)',note:'var(--text-muted)'};return c[t]||'var(--accent)';}
+function getNodeIcon(t){var i={dungeon:'🗝️',location:'🏰',room:'🚪',combat:'⚔️',npc:'👤',quest:'📜',scene:'🎬',note:'📝'};return i[t]||'📄';}
+function getItemIcon(t){var i={weapon:'⚔️',armor:'🛡️',potion:'🧪',scroll:'📜',wondrous:'✨',ring:'💍',wand:'🪄',treasure:'💰',gear:'🎒'};return i[t]||'💎';}
+function formatCR(cr){if(cr===0.125)return'⅛';if(cr===0.25)return'¼';if(cr===0.5)return'½';return cr;}
+function formatSpeed(s){if(!s)return'30 ft.';if(typeof s==='string')return s;return Object.entries(s).filter(([k,v])=>v>0).map(([k,v])=>(k==='walk'?'':k+' ')+v+' ft.').join(', ');}
+async function callClaude(apiKey,prompt,maxTokens){try{var res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:maxTokens||2000,messages:[{role:'user',content:prompt+'\n\nReturn ONLY valid JSON.'}]})});if(!res.ok)throw new Error('API '+res.status);var data=await res.json();return extractJSON(data.content[0].text);}catch(e){console.error(e);return null;}}
+
+// === CANVAS ===
+function getCanvasNodes(){var root=state.canvasRoot;if(!root)return state.rootNodes.map(id=>state.nodes[id]).filter(Boolean);var node=state.nodes[root];if(!node||!node.children)return[];return node.children.map(id=>state.nodes[id]).filter(Boolean);}
+function renderCanvasBreadcrumbs(){var el=document.getElementById('canvasBreadcrumbs');if(!state.canvasRoot){el.innerHTML='<span class="canvas-crumb current">🏠 Root</span>';return;}var crumbs=[{id:null,name:'🏠 Root'}];var cur=state.canvasRoot;var path=[];while(cur){var n=state.nodes[cur];if(!n)break;path.unshift({id:cur,name:n.name});cur=n.parent;}crumbs=crumbs.concat(path);el.innerHTML=crumbs.map((c,i)=>{var isCurrent=c.id===state.canvasRoot;return(i>0?'<span class="canvas-crumb-sep">›</span>':'')+'<span class="canvas-crumb'+(isCurrent?' current':'')+'" onclick="'+(isCurrent?'':'setCanvasRoot('+(c.id?'\''+c.id+'\'':'null')+')')+'">'+esc(c.name)+'</span>';}).join('');}
+function setCanvasRoot(nodeId){state.canvasRoot=nodeId;renderCanvas();}
+function zoomOutCanvas(){if(!state.canvasRoot)return;var node=state.nodes[state.canvasRoot];state.canvasRoot=node?node.parent:null;renderCanvas();}
+function zoomIntoNode(nodeId){var node=state.nodes[nodeId];if(node&&node.children&&node.children.length>0){state.canvasRoot=nodeId;renderCanvas();}}
+function toggleConnectMode(){connectMode=!connectMode;connectSource=null;document.getElementById('connectModeBtn').classList.toggle('active',connectMode);document.getElementById('canvasSvg').classList.toggle('drawing-mode',connectMode);document.querySelectorAll('.canvas-node').forEach(n=>n.classList.remove('connect-source'));if(connectMode)toast('Connect Mode','Click nodes to link');}
+function handleCanvasNodeClick(e,nodeId){if(connectMode){e.stopPropagation();if(!connectSource){connectSource=nodeId;e.currentTarget.classList.add('connect-source');toast('Source','Click target');}else if(connectSource!==nodeId){addThread(connectSource,nodeId);connectSource=null;document.querySelectorAll('.canvas-node').forEach(n=>n.classList.remove('connect-source'));renderCanvas();}}}
+function addThread(fromId,toId){if(!state.threads)state.threads=[];var exists=state.threads.some(t=>(t.from===fromId&&t.to===toId)||(t.from===toId&&t.to===fromId));if(!exists){state.threads.push({from:fromId,to:toId});saveState();toast('Connected','Thread created');}}
+function removeThread(fromId,toId){if(!state.threads)return;state.threads=state.threads.filter(t=>!((t.from===fromId&&t.to===toId)||(t.from===toId&&t.to===fromId)));saveState();renderCanvas();}
+function renderCanvas(){renderCanvasBreadcrumbs();var c=document.getElementById('canvas');var nodes=getCanvasNodes();var nodesHtml='',connHtml='';nodes.forEach(n=>{if(n.children)n.children.forEach(cid=>{var ch=state.nodes[cid];if(ch){var x1=(n.x||100)+100,y1=(n.y||100)+50,x2=(ch.x||100)+100,y2=(ch.y||100);connHtml+='<path class="connection-line hierarchy" d="M'+x1+','+y1+' Q'+x1+','+((y1+y2)/2)+' '+x2+','+y2+'"/>';}});});if(state.threads){var nodeIds=nodes.map(n=>n.id);state.threads.forEach(t=>{if(nodeIds.includes(t.from)&&nodeIds.includes(t.to)){var n1=state.nodes[t.from],n2=state.nodes[t.to];if(n1&&n2){var x1=(n1.x||100)+100,y1=(n1.y||100)+30,x2=(n2.x||100)+100,y2=(n2.y||100)+30;connHtml+='<path class="connection-line thread" d="M'+x1+','+y1+' L'+x2+','+y2+'" onclick="removeThread(\''+t.from+'\',\''+t.to+'\')"/>';}}});}nodes.forEach(n=>{var color=getNodeColor(n.type);var isSel=state.currentNode===n.id;var hasKids=n.children&&n.children.length>0;nodesHtml+='<div class="canvas-node'+(isSel?' selected':'')+'" style="left:'+(n.x||100)+'px;top:'+(n.y||100)+'px;" onmousedown="nodeDragStart(event,\''+n.id+'\')" onclick="handleCanvasNodeClick(event,\''+n.id+'\')" ondblclick="selectNode(\''+n.id+'\')">';nodesHtml+='<div class="canvas-node-color" style="background:'+color+';"></div>';nodesHtml+='<div class="canvas-node-body"><div class="canvas-node-type">'+esc(n.type)+'</div><div class="canvas-node-name">'+esc(n.name)+'</div>';var meta=[];if(n.creatures?.length)meta.push('🐉 '+n.creatures.length);if(n.loot?.length)meta.push('💎 '+n.loot.length);if(hasKids)meta.push('📁 '+n.children.length);if(meta.length)nodesHtml+='<div class="canvas-node-meta">'+meta.map(m=>'<span class="canvas-node-badge">'+m+'</span>').join('')+'</div>';if(hasKids)nodesHtml+='<div class="canvas-node-actions"><button class="btn btn-xs" onclick="event.stopPropagation();zoomIntoNode(\''+n.id+'\')">📂 Enter</button></div>';nodesHtml+='</div></div>';});c.innerHTML='<svg class="canvas-svg'+(connectMode?' drawing-mode':'')+'" id="canvasSvg">'+connHtml+'</svg>'+nodesHtml;}
+var nodeDragging=null,nodeDragOffset={x:0,y:0};
+function nodeDragStart(e,id){if(connectMode||e.button!==0)return;e.preventDefault();nodeDragging=id;var n=state.nodes[id];nodeDragOffset={x:e.clientX-(n.x||100),y:e.clientY-(n.y||100)};document.addEventListener('mousemove',nodeDragMove);document.addEventListener('mouseup',nodeDragEnd);}
+function nodeDragMove(e){if(!nodeDragging)return;var n=state.nodes[nodeDragging];var c=document.getElementById('canvasContainer');var r=c.getBoundingClientRect();n.x=Math.max(0,e.clientX-nodeDragOffset.x+c.scrollLeft-r.left);n.y=Math.max(0,e.clientY-nodeDragOffset.y+c.scrollTop-r.top);renderCanvas();}
+function nodeDragEnd(){if(nodeDragging){saveState();nodeDragging=null;}document.removeEventListener('mousemove',nodeDragMove);document.removeEventListener('mouseup',nodeDragEnd);}
+function setView(v){state.view=v;document.querySelectorAll('.view-btn').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase().includes(v)));document.getElementById('canvasContainer').classList.toggle('active',v==='canvas');document.getElementById('detailPanel').classList.toggle('active',v==='detail');}
+
+// === ENCOUNTER WIZARD (FIXED) ===
+var COMBAT_TYPES=[
+  {id:'standup',icon:'⚔️',label:'Stand-Up Fight',desc:'Both sides square up and go',setup:'Enemies aware and ready. Standard positioning.'},
+  {id:'ambush',icon:'🎯',label:'Ambush',desc:'One side has surprise advantage',setup:'Enemies hidden. Surprise round. High ground or concealment.'},
+  {id:'skirmish',icon:'🏃',label:'Skirmish',desc:'Mobile, hit-and-run tactics',setup:'Open terrain with cover. Enemies Disengage freely.'},
+  {id:'defensive',icon:'🛡️',label:'Defensive Hold',desc:'Enemies protect a position',setup:'Chokepoints, fortifications, cover. Enemies hold position.'},
+  {id:'boss',icon:'👑',label:'Boss Fight',desc:'One major threat + support',setup:'Boss in advantageous position. Minions screen.'},
+  {id:'swarm',icon:'🐀',label:'Swarm / Minions',desc:'Many weaker enemies (1 HP minions)',setup:'Overwhelming numbers. Action economy threat.'},
+  {id:'hazard',icon:'🔥',label:'Environmental',desc:'Terrain is as dangerous as monsters',setup:'Hazards deal damage or conditions each round.'},
+  {id:'puzzle',icon:'🧩',label:'Puzzle Combat',desc:'Must find the trick to win',setup:'Enemies invulnerable until condition met.'}
+];
+var COMBAT_OBJECTIVES=[
+  {id:'kill',icon:'💀',label:'Kill or Be Killed',desc:'Simple elimination',victory:'All enemies defeated.',failure:'Party defeated or flees.'},
+  {id:'survive',icon:'⏱️',label:'Survive X Rounds',desc:'Hold the line',victory:'Survive until time expires.',failure:'Party breaks before time.'},
+  {id:'escape',icon:'🚪',label:'Escape / Chase',desc:'Victory is movement',victory:'Reach the exit.',failure:'Cornered or captured.'},
+  {id:'protect',icon:'🛡️',label:'Protect Something',desc:'Guard NPC, object, ritual',victory:'Protected target survives.',failure:'Target destroyed/captured.'},
+  {id:'stop',icon:'🚫',label:'Stop the Thing',desc:'Interrupt ritual or device',victory:'Ritual interrupted.',failure:'Ritual completes.'},
+  {id:'capture',icon:'🪤',label:'Capture / Subdue',desc:'Nonlethal victory',victory:'Target subdued.',failure:'Target killed or escapes.'},
+  {id:'delay',icon:'⌛',label:'Delay',desc:'Buy time, not win',victory:'Bought enough time.',failure:'Enemy breaks through.'},
+  {id:'steal',icon:'💎',label:'Steal / Retrieve',desc:'Combat is obstacle',victory:'Retrieved item and escaped.',failure:'Item lost or defeated.'}
+];
+var MONSTER_ROLES=[
+  {id:'brute',icon:'💪',label:'Brute',desc:'High HP, heavy damage, slow',color:'red'},
+  {id:'skirmisher',icon:'⚡',label:'Skirmisher',desc:'Mobile, hit-and-run',color:'orange'},
+  {id:'artillery',icon:'🏹',label:'Artillery',desc:'Ranged, fragile',color:'purple'},
+  {id:'controller',icon:'🌀',label:'Controller',desc:'Battlefield control',color:'cyan'},
+  {id:'leader',icon:'👑',label:'Leader',desc:'Buffs allies',color:'yellow'},
+  {id:'minion',icon:'🐀',label:'Minion',desc:'1 HP, dies on any hit',color:'gray'}
+];
+var DIFFICULTY_LEVELS=[
+  {id:'easy',icon:'😊',label:'Easy',desc:'Resource light',mult:0.5},
+  {id:'medium',icon:'😐',label:'Medium',desc:'Standard challenge',mult:1.0},
+  {id:'hard',icon:'😰',label:'Hard',desc:'Uses resources',mult:1.5},
+  {id:'deadly',icon:'💀',label:'Deadly',desc:'Real death risk',mult:2.0}
+];
+
+function openEncounterWizard(){encounterWizard={step:0,config:{combatType:'standup',objective:'kill',difficulty:'medium',level:settings.partyLevel||5,partySize:settings.partySize||4,roles:['brute'],environment:'',escalation:'',name:'',rounds:5}};renderEncounterWizard();}
+
+function renderEncounterWizard(){
+  var w=encounterWizard;var steps=['Type','Objective','Difficulty','Roles','Details','Generate'];
+  var progress=steps.map((s,i)=>'<div class="wizard-progress-step'+(i<w.step?' complete':'')+(i===w.step?' active':'')+'"></div>').join('');
+  var body='<div class="wizard-progress">'+progress+'</div>';
+  
+  if(w.step===0){
+    body+='<div class="wizard-step"><div class="wizard-step-title">⚔️ Combat Type</div><div class="wizard-step-desc">What tactical problem is this fight? This determines enemy behavior.</div><div class="wizard-options">';
+    COMBAT_TYPES.forEach(t=>{body+='<div class="wizard-option'+(w.config.combatType===t.id?' selected':'')+'" onclick="setEncounterConfig(\'combatType\',\''+t.id+'\')"><div class="wizard-option-icon">'+t.icon+'</div><div class="wizard-option-label">'+t.label+'</div><div class="wizard-option-desc">'+t.desc+'</div></div>';});
+    body+='</div></div>';
+  }else if(w.step===1){
+    body+='<div class="wizard-step"><div class="wizard-step-title">🎯 Objective</div><div class="wizard-step-desc">What are the win/lose conditions?</div><div class="wizard-options">';
+    COMBAT_OBJECTIVES.forEach(o=>{body+='<div class="wizard-option'+(w.config.objective===o.id?' selected':'')+'" onclick="setEncounterConfig(\'objective\',\''+o.id+'\')"><div class="wizard-option-icon">'+o.icon+'</div><div class="wizard-option-label">'+o.label+'</div><div class="wizard-option-desc">'+o.desc+'</div></div>';});
+    body+='</div>';
+    var selObj=COMBAT_OBJECTIVES.find(o=>o.id===w.config.objective);
+    if(selObj)body+='<div style="margin-top:12px;padding:12px;background:var(--bg-overlay);border-radius:var(--radius);font-size:12px;"><strong style="color:var(--green);">✓ Victory:</strong> '+selObj.victory+'<br><strong style="color:var(--red);">✗ Failure:</strong> '+selObj.failure+'</div>';
+    if(w.config.objective==='survive')body+='<div style="margin-top:10px;"><label class="settings-label">Survive how many rounds?</label><input type="number" class="search-input" id="wizEncRounds" value="'+w.config.rounds+'" min="2" max="10" style="width:80px;"></div>';
+    body+='</div>';
+  }else if(w.step===2){
+    body+='<div class="wizard-step"><div class="wizard-step-title">⚙️ Party & Difficulty</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;"><div><label class="settings-label">Party Level</label><input type="number" class="search-input" id="wizEncLevel" value="'+w.config.level+'" min="1" max="20" style="width:100%;"></div><div><label class="settings-label">Party Size</label><input type="number" class="search-input" id="wizEncSize" value="'+w.config.partySize+'" min="1" max="8" style="width:100%;"></div></div><div class="wizard-options cols-4">';
+    DIFFICULTY_LEVELS.forEach(d=>{body+='<div class="wizard-option'+(w.config.difficulty===d.id?' selected':'')+'" onclick="setEncounterConfig(\'difficulty\',\''+d.id+'\')"><div class="wizard-option-icon">'+d.icon+'</div><div class="wizard-option-label">'+d.label+'</div></div>';});
+    body+='</div></div>';
+  }else if(w.step===3){
+    if(w.config.combatType==='swarm'&&!w.config.roles.includes('minion'))w.config.roles.push('minion');
+    body+='<div class="wizard-step"><div class="wizard-step-title">🎭 Monster Roles</div><div class="wizard-step-desc">Click multiple to build a diverse group.</div>';
+    if(w.config.combatType==='swarm')body+='<div style="margin-bottom:12px;padding:10px;background:rgba(218,184,107,0.1);border-radius:var(--radius);font-size:12px;color:var(--yellow);">🐀 Swarm mode: Minions (1 HP, die on any hit) included automatically.</div>';
+    body+='<div class="wizard-options cols-3">';
+    MONSTER_ROLES.forEach(r=>{body+='<div class="wizard-option'+(w.config.roles.includes(r.id)?' selected':'')+'" onclick="toggleEncounterRole(\''+r.id+'\')"><div class="wizard-option-icon">'+r.icon+'</div><div class="wizard-option-label">'+r.label+'</div><div class="wizard-option-desc">'+r.desc+'</div></div>';});
+    body+='</div><div style="margin-top:12px;padding:12px;background:var(--bg-overlay);border-radius:var(--radius);font-size:12px;"><strong>Selected:</strong> '+w.config.roles.map(r=>MONSTER_ROLES.find(m=>m.id===r)?.label||r).join(', ')+'</div></div>';
+  }else if(w.step===4){
+    var ct=COMBAT_TYPES.find(t=>t.id===w.config.combatType);var obj=COMBAT_OBJECTIVES.find(o=>o.id===w.config.objective);
+    body+='<div class="wizard-step"><div class="wizard-step-title">📝 Details</div><div style="margin-bottom:16px;padding:12px;background:var(--bg-overlay);border-radius:var(--radius);font-size:12px;"><strong>'+ct.icon+' '+ct.label+':</strong> '+ct.setup+'<br><strong>'+obj.icon+' '+obj.label+':</strong> '+obj.victory+'</div>';
+    body+='<label class="settings-label">Encounter Name</label><input type="text" class="search-input" id="wizEncName" value="'+esc(w.config.name)+'" placeholder="e.g. Goblin Ambush" style="width:100%;margin-bottom:12px;">';
+    body+='<label class="settings-label">Environment / Terrain</label><textarea class="search-input" id="wizEncEnv" rows="2" style="width:100%;margin-bottom:12px;" placeholder="Cover, hazards, elevation, lighting...">'+(w.config.environment||'')+'</textarea>';
+    body+='<label class="settings-label">Escalation (what changes mid-fight?)</label><textarea class="search-input" id="wizEncEsc" rows="2" style="width:100%;" placeholder="Reinforcements round 3, boss rages at half HP...">'+(w.config.escalation||'')+'</textarea></div>';
+  }else if(w.step===5){
+    body+='<div class="wizard-step"><div class="wizard-step-title">✨ Generating</div><div class="gen-log" id="encounterGenLog"><div class="gen-log-item">Initializing...</div></div><div id="encounterGenStatus" style="margin-top:12px;text-align:center;"></div></div>';
+  }
+  
+  var footer='';
+  if(w.step>0&&w.step<5)footer+='<button class="btn" onclick="encounterWizardPrev()">← Back</button>';
+  if(w.step<4)footer+='<button class="btn btn-primary" onclick="encounterWizardNext()">Next →</button>';
+  else if(w.step===4)footer+='<button class="btn btn-primary" onclick="encounterWizardGenerate()">⚔️ Generate</button>';
+  else footer+='<button class="btn" onclick="closeModal()" id="encWizardCloseBtn" disabled>Close</button>';
+  document.getElementById('modalContainer').classList.add('modal-lg');
+  showModal('⚔️ Encounter Wizard',body,footer);
+  if(w.step===5)startEncounterGeneration();
+}
+
+function setEncounterConfig(key,val){encounterWizard.config[key]=val;renderEncounterWizard();}
+function toggleEncounterRole(role){var roles=encounterWizard.config.roles;var idx=roles.indexOf(role);if(idx===-1)roles.push(role);else if(roles.length>1)roles.splice(idx,1);renderEncounterWizard();}
+function encounterWizardPrev(){if(encounterWizard.step>0){encounterWizard.step--;renderEncounterWizard();}}
+function encounterWizardNext(){var w=encounterWizard;if(w.step===1&&w.config.objective==='survive')w.config.rounds=parseInt(document.getElementById('wizEncRounds')?.value)||5;if(w.step===2){w.config.level=parseInt(document.getElementById('wizEncLevel')?.value)||5;w.config.partySize=parseInt(document.getElementById('wizEncSize')?.value)||4;}w.step++;renderEncounterWizard();}
+function encounterWizardGenerate(){var w=encounterWizard;w.config.name=document.getElementById('wizEncName')?.value||'';w.config.environment=document.getElementById('wizEncEnv')?.value||'';w.config.escalation=document.getElementById('wizEncEsc')?.value||'';w.step=5;renderEncounterWizard();}
+function addEncGenLog(msg,type){var log=document.getElementById('encounterGenLog');if(log){log.innerHTML+='<div class="gen-log-item '+(type||'')+'">'+esc(msg)+'</div>';log.scrollTop=log.scrollHeight;}}
+
+async function startEncounterGeneration(){
+  var w=encounterWizard.config;var apiKey=localStorage.getItem('claudeApiKey');
+  if(!apiKey){addEncGenLog('Error: No API key','error');return;}
+  var combatType=COMBAT_TYPES.find(t=>t.id===w.combatType);
+  var objective=COMBAT_OBJECTIVES.find(o=>o.id===w.objective);
+  var difficulty=DIFFICULTY_LEVELS.find(d=>d.id===w.difficulty);
+  var roleNames=w.roles.map(r=>MONSTER_ROLES.find(m=>m.id===r)?.label||r);
+  var hasMinions=w.roles.includes('minion');
+  
+  try{
+    addEncGenLog('Designing encounter setup...','working');
+    var setupPrompt=`Design a D&D 5e combat encounter:
+
+COMBAT TYPE: ${combatType.label} - ${combatType.desc}
+Default Setup: ${combatType.setup}
+
+OBJECTIVE: ${objective.label} - ${objective.desc}
+Victory: ${objective.victory}
+Failure: ${objective.failure}
+${w.objective==='survive'?'Rounds to Survive: '+w.rounds:''}
+
+PARTY: ${w.partySize} players at level ${w.level}
+DIFFICULTY: ${difficulty.label}
+MONSTER ROLES: ${roleNames.join(', ')}
+${hasMinions?'MINIONS: Include 1 HP minions ('+w.partySize*3+' suggested)':''}
+${w.environment?'ENVIRONMENT: '+w.environment:''}
+${w.escalation?'ESCALATION: '+w.escalation:''}
+
+Return JSON with DETAILED tactical setup:
+{
+  "name": "Encounter name",
+  "readAloud": "2-3 sentences boxed text for players",
+  "positioning": "Where each enemy type starts, distances, cover",
+  "awareness": "Surprise situation",
+  "lighting": "Light conditions",
+  "terrain": ["Terrain feature 1 with effect", "Feature 2 with effect"],
+  "objectiveDetails": {
+    "playerGoal": "Specific player goal for ${objective.label}",
+    "stakes": "What happens if players do nothing for 3 rounds",
+    "victoryTrigger": "Exact condition for victory",
+    "failureTrigger": "Exact condition for failure"
+  },
+  "tactics": {
+    "round1": "Specific round 1 actions by role",
+    "ongoing": "General tactical approach",
+    "retreat": "When enemies flee (HP %, morale)"
+  },
+  "escalation": {
+    "trigger": "What triggers it",
+    "effect": "What changes",
+    "round": "Suggested round if time-based"
+  },
+  "dials": {
+    "harder": "How to increase difficulty mid-fight",
+    "easier": "How to reduce difficulty mid-fight"
+  }
+}`;
+
+    var design=await callClaude(apiKey,setupPrompt,2500);
+    if(!design)throw new Error('Design failed');
+    addEncGenLog('✓ '+design.name,'success');
+    
+    // Generate monsters
+    addEncGenLog('Generating monsters...','working');
+    var monsters=[];
+    
+    for(var role of w.roles){
+      var roleInfo=MONSTER_ROLES.find(r=>r.id===role);
+      
+      if(role==='minion'){
+        var minionPrompt=`Create a D&D 5e MINION for "${design.name}" (${combatType.label} combat).
+
+MINION RULES: 1 HP, dies on any hit, simplified actions.
+AC: 12-14, ONE attack dealing ${Math.max(1,Math.floor(w.level/2))}d6 damage.
+
+For ${combatType.label} combat type, they should: ${combatType.setup}
+
+Return JSON:
+{"name":"Minion Name","role":"minion","size":"Medium","type":"humanoid","armor_class":13,"hit_points":1,"speed":{"walk":30},"strength":10,"dexterity":14,"constitution":10,"intelligence":8,"wisdom":10,"charisma":8,"cr":0.25,"actions":[{"name":"Attack","desc":"Melee: +4 to hit. Hit: ${Math.max(3,w.level)} (1d6) damage."}],"tactics":"How minions support the ${combatType.label} / ${objective.label} scenario"}`;
+        
+        var minion=await callClaude(apiKey,minionPrompt,1200);
+        if(minion){
+          minion.role='minion';minion.isMinion=true;
+          var count=w.partySize*3;
+          for(var i=0;i<count;i++){var m=JSON.parse(JSON.stringify(minion));m.name=minion.name+' '+(i+1);monsters.push(m);}
+          state.library.push({name:minion.name,type:'monster',cr:0.25,source:'Generated',role:'minion',data:minion});
+          addEncGenLog('✓ Minions: '+minion.name+' ×'+count,'success');
+        }
+      }else{
+        var monsterPrompt=`Create a D&D 5e monster for "${design.name}".
+
+ROLE: ${roleInfo.label} (${roleInfo.desc})
+COMBAT TYPE: ${combatType.label} - ${combatType.desc}
+OBJECTIVE: ${objective.label}
+PARTY LEVEL: ${w.level}
+
+The monster MUST support the ${combatType.label} combat style:
+${combatType.setup}
+
+And help achieve/prevent the ${objective.label} objective.
+
+MCDM Design: 1-3 signature abilities, action every round, 3-5 round durability.
+
+Return JSON:
+{"name":"...","role":"${role}","size":"Medium","type":"humanoid","armor_class":${12+Math.floor(w.level/4)},"hit_points":${20+w.level*7},"speed":{"walk":30},"strength":14,"dexterity":14,"constitution":14,"intelligence":10,"wisdom":12,"charisma":10,"senses":"darkvision 60 ft.","languages":"Common","cr":${Math.max(1,Math.floor(w.level/2))},"traits":[{"name":"${combatType.label} Ability","desc":"Ability that supports ${combatType.label} combat"}],"actions":[{"name":"Multiattack","desc":"Two attacks."},{"name":"Attack","desc":"Melee: +${4+Math.floor(w.level/4)} to hit. Hit: ${8+w.level} (2d6+${Math.floor(w.level/3)}) damage."}],"bonus_actions":[{"name":"Tactical","desc":"Supports ${combatType.label}"}],"reactions":[{"name":"Counter","desc":"Reaction"}],"tactics":"How this ${roleInfo.label} fights in ${combatType.label} with ${objective.label} objective"}`;
+
+        var monster=await callClaude(apiKey,monsterPrompt,2000);
+        if(monster){
+          monster.role=role;monsters.push(monster);
+          state.library.push({name:monster.name,type:'monster',cr:monster.cr,source:'Generated',role:role,data:monster});
+          addEncGenLog('✓ '+roleInfo.label+': '+monster.name,'success');
+        }
+      }
+    }
+    
+    // Build encounter notes with ALL the details
+    addEncGenLog('Assembling encounter...','working');
+    var notes=`## ⚔️ Combat Type: ${combatType.label}
+${combatType.desc}
+**Setup:** ${combatType.setup}
+
+## 🎯 Objective: ${objective.label}
+**Player Goal:** ${design.objectiveDetails?.playerGoal||objective.desc}
+**Victory:** ${design.objectiveDetails?.victoryTrigger||objective.victory}
+**Failure:** ${design.objectiveDetails?.failureTrigger||objective.failure}
+**Stakes (if players do nothing):** ${design.objectiveDetails?.stakes||'Situation worsens each round.'}
+${w.objective==='survive'?'**Rounds to Survive:** '+w.rounds:''}
+
+## 📍 Positioning & Setup
+${design.positioning||'Standard positioning.'}
+**Awareness:** ${design.awareness||'Enemies aware.'}
+**Lighting:** ${design.lighting||'Normal light.'}
+
+## 🗺️ Terrain Features
+${(design.terrain||['No special terrain']).map(t=>'- '+t).join('\n')}
+
+## ⚔️ Enemy Tactics
+**Round 1:** ${design.tactics?.round1||'Engage directly.'}
+**Ongoing:** ${design.tactics?.ongoing||'Fight until defeated.'}
+**Retreat:** ${design.tactics?.retreat||'Fight to the death.'}
+
+## 💥 Escalation
+**Trigger:** ${design.escalation?.trigger||w.escalation||'None planned.'}
+**Effect:** ${design.escalation?.effect||'Combat intensifies.'}
+${design.escalation?.round?'**Round:** '+design.escalation.round:''}
+
+## 🎛️ GM Dials
+**Make Harder:** ${design.dials?.harder||'Add reinforcements.'}
+**Make Easier:** ${design.dials?.easier||'Enemies flee at 50% HP.'}
+
+## 👹 Monsters
+${[...new Set(monsters.map(m=>m.name.replace(/\s+\d+$/,'')))].map(baseName=>{
+  var count=monsters.filter(m=>m.name.replace(/\s+\d+$/,'')===baseName).length;
+  var sample=monsters.find(m=>m.name.replace(/\s+\d+$/,'')===baseName);
+  var roleInfo=MONSTER_ROLES.find(r=>r.id===sample.role);
+  return'- **'+baseName+'** ('+roleInfo?.label+') ×'+count+' — AC '+(sample.armor_class||sample.ac)+', HP '+(sample.hit_points||sample.hp)+(sample.isMinion?' ⚠️ 1 HP MINION':'');
+}).join('\n')}
+
+## 🎲 Individual Monster Tactics
+${[...new Set(monsters.map(m=>m.name.replace(/\s+\d+$/,'')))].map(baseName=>{
+  var sample=monsters.find(m=>m.name.replace(/\s+\d+$/,'')===baseName);
+  return'**'+baseName+':** '+(sample.tactics||'No specific tactics.');
+}).join('\n')}`;
+
+    var nodeId='n'+Date.now();
+    state.nodes[nodeId]={id:nodeId,type:'combat',name:design.name||w.name||'Encounter',x:100+Math.random()*200,y:100+Math.random()*200,readAloud:design.readAloud||'',notes:notes,creatures:monsters.map(m=>({name:m.name,ac:m.armor_class,hp:m.hit_points,cr:m.cr,role:m.role,isMinion:m.isMinion,data:m})),loot:[],inventory:[],children:[],connections:[],parent:state.currentNode||null,expanded:true,difficulty:w.difficulty,combatType:w.combatType,objective:w.objective};
+    
+    if(state.currentNode&&state.nodes[state.currentNode])state.nodes[state.currentNode].children.push(nodeId);
+    else state.rootNodes.push(nodeId);
+    
+    state.currentNode=nodeId;saveState();renderTree();renderCanvas();renderLibrary();
+    addEncGenLog('🎉 Complete!','success');
+    document.getElementById('encounterGenStatus').innerHTML='<button class="btn btn-primary" onclick="closeModal();selectNode(\''+nodeId+'\')">View Encounter →</button>';
+    document.getElementById('encWizardCloseBtn').disabled=false;
+  }catch(e){console.error(e);addEncGenLog('Error: '+e.message,'error');document.getElementById('encWizardCloseBtn').disabled=false;}
+}
+
+// === DUNGEON WIZARD ===
+function openDungeonWizard(){dungeonWizard={step:0,config:{name:'',theme:'',danger:'medium',level:settings.partyLevel||5,story:'',roomCount:5,ecosystem:''}};renderDungeonWizard();}
+function renderDungeonWizard(){var w=dungeonWizard;var steps=['Theme','Difficulty','Story','Generate'];var progress=steps.map((s,i)=>'<div class="wizard-progress-step'+(i<w.step?' complete':'')+(i===w.step?' active':'')+'"></div>').join('');var body='<div class="wizard-progress">'+progress+'</div>';if(w.step===0){body+='<div class="wizard-step"><div class="wizard-step-title">🗝️ Theme</div><input type="text" class="search-input" id="wizDungeonName" placeholder="Dungeon name..." value="'+esc(w.config.name)+'" style="width:100%;margin-bottom:12px;"><div class="wizard-options">';[{id:'undead',icon:'💀',label:'Undead'},{id:'goblin',icon:'👺',label:'Goblin/Orc'},{id:'elemental',icon:'🔥',label:'Elemental'},{id:'aberrant',icon:'👁️',label:'Aberrant'},{id:'dragon',icon:'🐉',label:'Dragon'},{id:'demonic',icon:'😈',label:'Demonic'},{id:'construct',icon:'🤖',label:'Construct'},{id:'nature',icon:'🌿',label:'Nature'}].forEach(t=>{body+='<div class="wizard-option'+(w.config.theme===t.id?' selected':'')+'" onclick="setDungeonConfig(\'theme\',\''+t.id+'\')"><div class="wizard-option-icon">'+t.icon+'</div><div class="wizard-option-label">'+t.label+'</div></div>';});body+='</div></div>';}else if(w.step===1){body+='<div class="wizard-step"><div class="wizard-step-title">⚔️ Difficulty</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;"><div><label class="settings-label">Party Level</label><input type="number" class="search-input" id="wizLevel" value="'+w.config.level+'" min="1" max="20" style="width:100%;"></div><div><label class="settings-label">Rooms</label><input type="number" class="search-input" id="wizRooms" value="'+w.config.roomCount+'" min="3" max="12" style="width:100%;"></div></div><div class="wizard-options cols-4">';[{id:'easy',icon:'😊',label:'Easy'},{id:'medium',icon:'😐',label:'Medium'},{id:'hard',icon:'😰',label:'Hard'},{id:'deadly',icon:'💀',label:'Deadly'}].forEach(d=>{body+='<div class="wizard-option'+(w.config.danger===d.id?' selected':'')+'" onclick="setDungeonConfig(\'danger\',\''+d.id+'\')"><div class="wizard-option-icon">'+d.icon+'</div><div class="wizard-option-label">'+d.label+'</div></div>';});body+='</div></div>';}else if(w.step===2){body+='<div class="wizard-step"><div class="wizard-step-title">📖 Story</div><label class="settings-label">Story Hook</label><textarea class="search-input" id="wizStory" rows="2" style="width:100%;margin-bottom:12px;" placeholder="Why are players here?">'+(w.config.story||'')+'</textarea><label class="settings-label">Ecosystem</label><textarea class="search-input" id="wizEcosystem" rows="2" style="width:100%;">'+(w.config.ecosystem||'')+'</textarea></div>';}else{body+='<div class="wizard-step"><div class="wizard-step-title">✨ Generating</div><div class="gen-log" id="dungeonGenLog"><div class="gen-log-item">Initializing...</div></div><div id="dungeonGenStatus" style="margin-top:12px;text-align:center;"></div></div>';}var footer='';if(w.step>0&&w.step<3)footer+='<button class="btn" onclick="dungeonWizardPrev()">← Back</button>';if(w.step<2)footer+='<button class="btn btn-primary" onclick="dungeonWizardNext()">Next →</button>';else if(w.step===2)footer+='<button class="btn btn-primary" onclick="dungeonWizardGenerate()">✨ Generate</button>';else footer+='<button class="btn" onclick="closeModal()" id="wizardCloseBtn" disabled>Close</button>';document.getElementById('modalContainer').classList.add('modal-lg');showModal('🗝️ Dungeon Wizard',body,footer);if(w.step===3)startDungeonGeneration();}
+function setDungeonConfig(k,v){dungeonWizard.config[k]=v;renderDungeonWizard();}
+function dungeonWizardPrev(){if(dungeonWizard.step>0){dungeonWizard.step--;renderDungeonWizard();}}
+function dungeonWizardNext(){var w=dungeonWizard;if(w.step===0)w.config.name=document.getElementById('wizDungeonName')?.value||'';if(w.step===1){w.config.level=parseInt(document.getElementById('wizLevel')?.value)||5;w.config.roomCount=parseInt(document.getElementById('wizRooms')?.value)||5;}w.step++;renderDungeonWizard();}
+function dungeonWizardGenerate(){var w=dungeonWizard;w.config.story=document.getElementById('wizStory')?.value||'';w.config.ecosystem=document.getElementById('wizEcosystem')?.value||'';w.step=3;renderDungeonWizard();}
+function addDungeonGenLog(msg,type){var log=document.getElementById('dungeonGenLog');if(log){log.innerHTML+='<div class="gen-log-item '+(type||'')+'">'+esc(msg)+'</div>';log.scrollTop=log.scrollHeight;}}
+async function startDungeonGeneration(){var w=dungeonWizard.config;var apiKey=localStorage.getItem('claudeApiKey');if(!apiKey){addDungeonGenLog('Error: No API key','error');return;}var dungeonId='n'+Date.now();var ts=Date.now();try{addDungeonGenLog('Creating overview...','working');var overview=await callClaude(apiKey,'Create dungeon: '+(w.name||'Dungeon')+', theme: '+w.theme+', danger: '+w.danger+'\n\nReturn JSON: {"name":"...","description":"...","hook":"...","boss":"..."}',1200);if(!overview)throw new Error('Overview failed');addDungeonGenLog('✓ '+overview.name,'success');state.nodes[dungeonId]={id:dungeonId,type:'dungeon',name:overview.name||w.name,x:100,y:100,readAloud:overview.hook||'',notes:'Theme: '+w.theme+'\n\n'+overview.description+'\n\nBoss: '+overview.boss,creatures:[],loot:[],inventory:[],children:[],parent:state.currentNode||null,expanded:true};if(state.currentNode&&state.nodes[state.currentNode])state.nodes[state.currentNode].children.push(dungeonId);else state.rootNodes.push(dungeonId);for(var i=0;i<w.roomCount;i+=2){var batch=Math.min(2,w.roomCount-i);addDungeonGenLog('Rooms '+(i+1)+'-'+(i+batch)+'...','working');var rooms=await callClaude(apiKey,'Create '+batch+' rooms for "'+overview.name+'" ('+w.theme+'), level '+w.level+'.\n\nReturn JSON array: [{"name":"...","type":"room|combat|scene","readAloud":"...","notes":"..."}]',1500);if(rooms&&Array.isArray(rooms)){rooms.forEach((room,j)=>{var roomId='n'+(ts+(i+j+1));state.nodes[roomId]={id:roomId,type:room.type==='combat'?'combat':'room',name:room.name,x:150+((i+j)%3)*200,y:180+Math.floor((i+j)/3)*150,readAloud:room.readAloud||'',notes:room.notes||'',creatures:[],loot:[],children:[],parent:dungeonId,expanded:false};state.nodes[dungeonId].children.push(roomId);addDungeonGenLog('✓ '+room.name,'success');});}}state.currentNode=dungeonId;saveState();renderTree();renderCanvas();addDungeonGenLog('🎉 Complete!','success');document.getElementById('dungeonGenStatus').innerHTML='<button class="btn btn-primary" onclick="closeModal();selectNode(\''+dungeonId+'\')">View →</button>';document.getElementById('wizardCloseBtn').disabled=false;}catch(e){addDungeonGenLog('Error: '+e.message,'error');document.getElementById('wizardCloseBtn').disabled=false;}}
+
+// === TREE & NODES ===
+function renderTree(){var c=document.getElementById('treeContainer');if(!state.rootNodes.length){c.innerHTML='<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:12px;">No nodes<br><button class="btn btn-xs btn-primary" onclick="createRootNode()">+ Create</button></div>';return;}c.innerHTML=state.rootNodes.map(id=>renderTreeNode(id)).join('');}
+function renderTreeNode(id){var n=state.nodes[id];if(!n)return'';var hasKids=n.children&&n.children.length>0;var isActive=state.currentNode===id;var isExp=n.expanded!==false;var h='<div class="tree-item'+(isActive?' active':'')+'" onclick="selectNode(\''+id+'\')"><span class="tree-toggle'+(isExp?' expanded':'')+'" onclick="event.stopPropagation();toggleTreeNode(\''+id+'\')">'+(hasKids?'▶':'')+'</span><span class="tree-icon">'+getNodeIcon(n.type)+'</span><span class="tree-name">'+esc(n.name)+'</span></div>';if(hasKids)h+='<div class="tree-children'+(isExp?'':' collapsed')+'">'+n.children.map(cid=>renderTreeNode(cid)).join('')+'</div>';return h;}
+function toggleTreeNode(id){var n=state.nodes[id];if(n){n.expanded=n.expanded===false;saveState();renderTree();}}
+function selectNode(id){state.currentNode=id;saveState();renderTree();renderCanvas();renderNodeDetail(id);setView('detail');}
+function createRootNode(){var types=['dungeon','location','room','combat','npc','quest','scene','note'];var h='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">';types.forEach(t=>{h+='<button class="btn" onclick="confirmCreateNode(\''+t+'\')">'+getNodeIcon(t)+'<br><small>'+t+'</small></button>';});h+='</div>';showModal('Create Node',h,'<button class="btn" onclick="closeModal()">Cancel</button>');}
+function confirmCreateNode(type){closeModal();var id='n'+Date.now();var names={dungeon:'New Dungeon',location:'New Location',room:'New Room',combat:'Encounter',npc:'New NPC',quest:'New Quest',scene:'New Scene',note:'Note'};var parentId=state.canvasRoot||state.currentNode||null;state.nodes[id]={id:id,type:type,name:names[type]||'New Node',x:100+Math.random()*300,y:100+Math.random()*200,readAloud:'',notes:'',creatures:[],loot:[],inventory:[],children:[],parent:parentId,expanded:true};if(parentId&&state.nodes[parentId]){if(!state.nodes[parentId].children)state.nodes[parentId].children=[];state.nodes[parentId].children.push(id);}else{state.rootNodes.push(id);}state.currentNode=id;saveState();renderTree();renderCanvas();renderNodeDetail(id);setView('detail');}
+function deleteCurrentNode(){if(!state.currentNode)return;if(!confirm('Delete?'))return;function delRec(id){var n=state.nodes[id];if(!n)return;if(n.children)n.children.forEach(delRec);delete state.nodes[id];}var n=state.nodes[state.currentNode];if(n.parent&&state.nodes[n.parent])state.nodes[n.parent].children=state.nodes[n.parent].children.filter(c=>c!==state.currentNode);else state.rootNodes=state.rootNodes.filter(r=>r!==state.currentNode);if(state.threads)state.threads=state.threads.filter(t=>t.from!==state.currentNode&&t.to!==state.currentNode);delRec(state.currentNode);state.currentNode=n.parent||state.rootNodes[0]||null;saveState();renderTree();renderCanvas();if(state.currentNode)renderNodeDetail(state.currentNode);}
+function createChildNode(pid){state.currentNode=pid;state.canvasRoot=pid;createRootNode();}
+
+function renderNodeDetail(id){
+  var n=state.nodes[id];if(!n)return;renderBreadcrumbs(id);var color=getNodeColor(n.type);
+  var h='<div class="node-header"><div><span class="node-type-badge" style="background:'+color+';color:var(--bg-base);">'+getNodeIcon(n.type)+' '+esc(n.type)+'</span></div>';
+  h+='<input class="node-title" value="'+esc(n.name)+'" onchange="updateNodeName(\''+id+'\',this.value)">';
+  h+='<div class="node-actions"><button class="btn btn-sm" onclick="createChildNode(\''+id+'\')">+ Child</button>';
+  h+='<button class="btn btn-sm" onclick="generateContentForNode(\''+id+'\')">✨ Generate</button>';
+  h+='<button class="btn btn-sm btn-danger" onclick="deleteCurrentNode()">🗑️</button></div></div>';
+  h+='<div class="content-section"><div class="section-header"><span class="section-title">📖 Read Aloud</span><div class="section-line"></div></div>';
+  h+='<div class="read-aloud" contenteditable="true" onblur="updateNodeField(\''+id+'\',\'readAloud\',this.innerText)">'+parseMacros(n.readAloud||'')+'</div></div>';
+  h+='<div class="content-section"><div class="section-header"><span class="section-title">🔒 GM Notes</span><div class="section-line"></div></div>';
+  h+='<div class="rich-text" contenteditable="true" onblur="updateNodeField(\''+id+'\',\'notes\',this.innerText)" style="white-space:pre-wrap;">'+parseMacros(n.notes||'')+'</div></div>';
+  h+='<div class="content-section"><div class="section-header"><span class="section-title">🐉 Creatures</span><div class="section-line"></div><div class="section-actions"><button class="btn btn-xs" onclick="generateCreaturesForNode(\''+id+'\')">✨</button></div></div><div class="creature-list">';
+  if(n.creatures?.length){n.creatures.forEach((c,i)=>{var roleTag=c.role?'<span class="role-tag role-'+c.role+'" style="background:rgba('+{brute:'218,107,107',skirmisher:'218,144,87',artillery:'168,139,201',controller:'123,202,201',leader:'218,184,107',minion:'106,101,96'}[c.role]||'201,168,124'+',0.2);color:var(--'+(c.role==='minion'?'text-muted':c.role==='brute'?'red':c.role==='skirmisher'?'orange':c.role==='artillery'?'purple':c.role==='controller'?'cyan':'yellow')+');">'+c.role+'</span>':'';h+='<div class="creature-card" onclick="showCreatureDetail(\''+id+'\','+i+')"><div class="creature-icon">'+(c.isMinion?'🐀':'🐉')+'</div><div class="creature-info"><div class="creature-name">'+roleTag+esc(c.name)+'</div><div class="creature-stats">AC '+(c.ac||'?')+' • HP '+(c.hp||'?')+(c.isMinion?' ⚠️ MINION':' • CR '+formatCR(c.cr||'?'))+'</div></div><button class="btn btn-xs" onclick="event.stopPropagation();addCreatureToCombat(\''+id+'\','+i+')">⚔️</button><button class="btn btn-xs btn-ghost" onclick="event.stopPropagation();removeCreature(\''+id+'\','+i+')">✕</button></div>';});}else h+='<div class="inventory-empty">No creatures</div>';
+  h+='</div></div>';
+  h+='<div class="content-section"><div class="section-header"><span class="section-title">💎 Loot</span><div class="section-line"></div><div class="section-actions"><button class="btn btn-xs" onclick="generateLootForNode(\''+id+'\')">✨</button></div></div><div class="inventory-section"><div class="inventory-header"><span class="inventory-title">Treasure</span></div><div class="inventory-items">';
+  if(n.loot?.length){n.loot.forEach((item,i)=>{var rar=(item.rarity||'common').toLowerCase().replace(' ','-');h+='<div class="loot-item-card"><div class="loot-item-header" onclick="toggleLootExpand(this)"><span class="loot-item-icon">'+getItemIcon(item.type)+'</span><div class="loot-item-info"><span class="loot-item-name">'+esc(item.name)+'</span><div class="loot-item-meta"><span class="rarity-badge '+rar+'">'+esc(item.rarity||'common')+'</span>'+(item.value?'<span>'+esc(item.value)+'</span>':'')+'</div></div><button class="btn btn-xs btn-ghost" onclick="event.stopPropagation();removeItem(\''+id+'\','+i+')">✕</button></div><div class="loot-item-detail collapsed">'+(item.summary?'<div class="loot-item-summary">'+parseMacros(item.summary)+'</div>':'')+(item.desc?'<div style="font-size:13px;color:var(--text-secondary);">'+parseMacros(item.desc)+'</div>':'')+'</div></div>';});}else h+='<div class="inventory-empty">No loot</div>';
+  h+='</div></div></div>';
+  if(n.children?.length){h+='<div class="content-section"><div class="section-header"><span class="section-title">📁 Sub-nodes</span><div class="section-line"></div></div><div class="children-grid">';n.children.forEach(cid=>{var ch=state.nodes[cid];if(ch)h+='<div class="child-card" onclick="selectNode(\''+cid+'\')"><div class="child-card-icon">'+getNodeIcon(ch.type)+'</div><div class="child-card-name">'+esc(ch.name)+'</div></div>';});h+='<div class="child-card add-child-card" onclick="createChildNode(\''+id+'\')"><div class="child-card-icon">+</div><div class="child-card-name">Add</div></div></div></div>';}
+  document.getElementById('nodeContent').innerHTML=h;
+}
+function renderBreadcrumbs(id){var crumbs=[];var cur=id;while(cur){var n=state.nodes[cur];if(!n)break;crumbs.unshift({id:cur,name:n.name});cur=n.parent;}document.getElementById('breadcrumbs').innerHTML=crumbs.map((c,i)=>i===crumbs.length-1?'<span class="breadcrumb current">'+esc(c.name)+'</span>':'<span class="breadcrumb" onclick="selectNode(\''+c.id+'\')">'+esc(c.name)+'</span><span class="breadcrumb-sep">›</span>').join('');}
+function updateNodeName(id,name){state.nodes[id].name=name;saveState();renderTree();renderCanvas();}
+function updateNodeField(id,field,val){state.nodes[id][field]=val;saveState();}
+function toggleLootExpand(el){var d=el.closest('.loot-item-card').querySelector('.loot-item-detail');d.classList.toggle('expanded');d.classList.toggle('collapsed');}
+function removeCreature(nodeId,i){state.nodes[nodeId].creatures.splice(i,1);saveState();renderNodeDetail(nodeId);}
+function removeItem(nodeId,i){state.nodes[nodeId].loot.splice(i,1);saveState();renderNodeDetail(nodeId);}
+function showCreatureDetail(nodeId,i){var c=state.nodes[nodeId]?.creatures?.[i];if(c?.data)showStatBlock(c.data);}
+function addCreatureToCombat(nodeId,i){var c=state.nodes[nodeId]?.creatures?.[i];if(c?.data)addToCombat(c.data);else if(c)addToCombat(c);}
+function generateContentForNode(nodeId){var node=state.nodes[nodeId];if(!node)return;var h='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><button class="btn" onclick="closeModal();generateCreaturesForNode(\''+nodeId+'\')">🐉 Creatures</button><button class="btn" onclick="closeModal();generateLootForNode(\''+nodeId+'\')">💎 Loot</button><button class="btn" onclick="closeModal();generateDescForNode(\''+nodeId+'\')">📖 Description</button><button class="btn" onclick="closeModal();generateChildrenForNode(\''+nodeId+'\')">📁 Sub-nodes</button></div>';showModal('Generate',h,'<button class="btn" onclick="closeModal()">Cancel</button>');}
+async function generateCreaturesForNode(nodeId){var node=state.nodes[nodeId];if(!node)return;var apiKey=localStorage.getItem('claudeApiKey');if(!apiKey)return;toast('Generating','Creatures...');var creatures=await callClaude(apiKey,'Create 1-2 creatures for "'+node.name+'" (level '+(settings.partyLevel||5)+').\n\nReturn JSON array: [{"name":"...","size":"Medium","type":"humanoid","armor_class":14,"hit_points":30,"speed":{"walk":30},"strength":14,"dexterity":12,"constitution":14,"intelligence":10,"wisdom":10,"charisma":8,"cr":2,"actions":[{"name":"Attack","desc":"Melee: +4 to hit. Hit: 7 (1d8+3) damage."}]}]',2000);if(creatures&&Array.isArray(creatures)){if(!node.creatures)node.creatures=[];creatures.forEach(c=>{node.creatures.push({name:c.name,ac:c.armor_class,hp:c.hit_points,cr:c.cr,data:c});state.library.push({name:c.name,type:'monster',cr:c.cr,source:'Generated',data:c});});saveState();renderNodeDetail(nodeId);renderLibrary();toast('Generated',creatures.length+' creatures');}}
+async function generateLootForNode(nodeId){var node=state.nodes[nodeId];if(!node)return;var apiKey=localStorage.getItem('claudeApiKey');if(!apiKey)return;toast('Generating','Loot...');var items=await callClaude(apiKey,'Create 3-4 loot items for "'+node.name+'".\n\nReturn JSON array: [{"name":"...","type":"weapon|armor|potion","rarity":"uncommon","value":"50 gp","summary":"Effect","desc":"Description"}]',1500);if(items&&Array.isArray(items)){if(!node.loot)node.loot=[];items.forEach(item=>{node.loot.push({name:item.name,type:item.type,rarity:item.rarity,value:item.value,desc:item.desc,summary:item.summary,data:item});});saveState();renderNodeDetail(nodeId);toast('Generated',items.length+' items');}}
+async function generateDescForNode(nodeId){var node=state.nodes[nodeId];if(!node)return;var apiKey=localStorage.getItem('claudeApiKey');if(!apiKey)return;toast('Generating','Description...');var result=await callClaude(apiKey,'Generate for "'+node.name+'" ('+node.type+').\n\nReturn JSON: {"readAloud":"2-3 sentences","notes":"GM secrets"}',800);if(result){node.readAloud=result.readAloud||node.readAloud;node.notes=result.notes||node.notes;saveState();renderNodeDetail(nodeId);toast('Generated','Description');}}
+async function generateChildrenForNode(nodeId){var node=state.nodes[nodeId];if(!node)return;var apiKey=localStorage.getItem('claudeApiKey');if(!apiKey)return;toast('Generating','Sub-nodes...');var rooms=await callClaude(apiKey,'Create 3-4 sub-locations for "'+node.name+'".\n\nReturn JSON array: [{"name":"...","type":"room|combat|scene","readAloud":"...","notes":"..."}]',1500);if(rooms&&Array.isArray(rooms)){var ts=Date.now();if(!node.children)node.children=[];rooms.forEach((room,idx)=>{var roomId='n'+(ts+idx+1);state.nodes[roomId]={id:roomId,type:room.type||'room',name:room.name,x:(node.x||100)+50+(idx%3)*200,y:(node.y||100)+150,readAloud:room.readAloud||'',notes:room.notes||'',creatures:[],loot:[],children:[],parent:nodeId,expanded:false};node.children.push(roomId);});saveState();renderTree();renderCanvas();renderNodeDetail(nodeId);toast('Generated',rooms.length+' sub-nodes');}}
+
+// === LIBRARY ===
+function renderLibrary(){var el=document.getElementById('libraryResults');var q=(document.getElementById('librarySearch').value||'').toLowerCase();var items=state.library.filter(i=>{if(libraryFilter!=='all'&&i.type!==libraryFilter)return false;if(q&&i.name.toLowerCase().indexOf(q)===-1)return false;return true;});if(!items.length){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12px;">'+(q?'No matches<br><button class="btn btn-xs btn-primary" onclick="searchOpen5e()">Search Open5e</button>':'Archive empty')+'</div>';return;}var icons={monster:'🐉',spell:'✨',item:'💎',npc:'👤',loot:'💰'};el.innerHTML=items.map((item,i)=>{var meta=item.type;if(item.source==='Generated')meta='✨ '+meta;if(item.cr)meta+=' CR '+formatCR(item.cr);if(item.role)meta+=' • '+item.role;return'<div class="library-item" draggable="true" ondragstart="libraryDragStart(event,'+i+')" onclick="showLibraryItem('+i+')"><span class="library-item-icon">'+(icons[item.type]||'📄')+'</span><div class="library-item-info"><div class="library-item-name">'+esc(item.name)+'</div><div class="library-item-meta">'+meta+'</div></div><button class="btn btn-xs btn-ghost" onclick="event.stopPropagation();removeLibraryItem('+i+')">✕</button></div>';}).join('');}
+function libraryDragStart(e,i){e.dataTransfer.setData('library-item',JSON.stringify(state.library[i]));e.dataTransfer.effectAllowed='copy';}
+function setLibraryFilter(f){libraryFilter=f;document.querySelectorAll('.library-filters .filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===f));renderLibrary();}
+function handleLibrarySearch(e){if(e.key==='Enter')searchLibrary();else renderLibrary();}
+function searchLibrary(){var q=document.getElementById('librarySearch').value.trim();if(q)searchOpen5e();else renderLibrary();}
+async function searchOpen5e(){var q=document.getElementById('librarySearch').value.trim();if(!q)return;var el=document.getElementById('libraryResults');el.innerHTML='<div style="text-align:center;padding:20px;"><div class="spinner" style="margin:0 auto;"></div></div>';try{var results=[];for(var type of['monsters']){var res=await fetch('https://api.open5e.com/v1/'+type+'/?limit=8&search='+encodeURIComponent(q));var data=await res.json();if(data.results)data.results.forEach(item=>{results.push({type:'monster',slug:item.slug,name:item.name,meta:'CR '+formatCR(item.cr)});});}el.innerHTML=results.length?results.map(r=>'<div class="library-item" onclick="addOpen5eResult(\'monsters\',\''+esc(r.slug)+'\')"><span class="library-item-icon">🐉</span><div class="library-item-info"><div class="library-item-name">'+esc(r.name)+'</div><div class="library-item-meta">'+esc(r.meta)+'</div></div><button class="btn btn-xs btn-primary">+</button></div>').join(''):'<div style="text-align:center;padding:20px;color:var(--text-muted);">No results</div>';}catch(e){el.innerHTML='<div style="color:var(--red);padding:20px;">'+e.message+'</div>';}}
+async function addOpen5eResult(type,slug){var key=type+':'+slug;if(!searchCache[key]){var res=await fetch('https://api.open5e.com/v1/'+type+'/'+slug+'/');searchCache[key]=await res.json();}var data=searchCache[key];if(!data)return;state.library.unshift({type:'monster',slug:slug,name:data.name,data:data,source:'Open5e'});saveState();renderLibrary();toast('Added',data.name);}
+function showLibraryItem(i){var item=state.library[i];if(!item)return;if(item.type==='monster'||item.type==='npc')showStatBlock(item.data);else showItemDetail(item.data);}
+function removeLibraryItem(i){state.library.splice(i,1);saveState();renderLibrary();}
+
+// === COMBAT ===
+function renderCombat(){var el=document.getElementById('combatList');document.getElementById('roundNum').textContent=state.combat.round;if(!state.combat.combatants?.length){el.innerHTML='<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:12px;">No combatants</div>';return;}el.innerHTML=state.combat.combatants.map((c,i)=>{var isActive=i===state.combat.turn;var hpPct=c.maxHp>0?Math.max(0,(c.hp/c.maxHp)*100):100;var hpClass=hpPct<=25?'critical':hpPct<=50?'low':'';return'<div class="combatant '+c.type+(isActive?' active':'')+'"><div class="combatant-row" onclick="expandCombatant('+i+')"><div class="combatant-init">'+c.init+'</div><div class="combatant-info"><div class="combatant-name">'+(c.isMinion?'🐀 ':'')+esc(c.name)+'</div><div class="combatant-meta">AC '+c.ac+(c.isMinion?' • MINION':'')+'</div></div><div class="hp-bar"><div class="hp-fill '+hpClass+'" style="width:'+hpPct+'%"></div></div><div class="combatant-hp">'+c.hp+'/'+c.maxHp+'</div><input type="text" class="hp-input" placeholder="±" onclick="event.stopPropagation()" onkeydown="modifyHp(event,'+i+')"><button class="btn btn-xs btn-ghost" onclick="event.stopPropagation();removeCombatant('+i+')">✕</button></div></div>';}).join('');}
+function expandCombatant(i){var c=state.combat.combatants[i];if(c?.data)showStatBlock(c.data);}
+function addToCombat(creature){var dex=creature.dexterity||creature.dex||10;var init=Math.floor(Math.random()*20)+1+Math.floor((dex-10)/2);var hp=creature.hit_points||creature.hp||10;var ac=creature.armor_class||creature.ac||10;state.combat.combatants.push({name:creature.name,init:init,ac:ac,hp:hp,maxHp:hp,type:'enemy',isMinion:creature.isMinion||hp===1,data:creature});sortInitiative();toast(creature.name,'Init: '+init);}
+function removeCombatant(i){state.combat.combatants.splice(i,1);if(state.combat.turn>=state.combat.combatants.length)state.combat.turn=0;saveState();renderCombat();}
+function sortInitiative(){state.combat.combatants.sort((a,b)=>b.init-a.init);state.combat.turn=0;saveState();renderCombat();}
+function nextTurn(){if(!state.combat.combatants.length)return;state.combat.turn=(state.combat.turn+1)%state.combat.combatants.length;if(state.combat.turn===0)state.combat.round++;saveState();renderCombat();var cur=state.combat.combatants[state.combat.turn];if(cur)toast('Turn',cur.name);}
+function modifyHp(e,i){if(e.key!=='Enter')return;var val=e.target.value.trim();if(!val)return;var num=parseInt(val.replace(/[+-]/g,''))||0;var c=state.combat.combatants[i];if(val.charAt(0)==='+'){c.hp=Math.min(c.maxHp,c.hp+num);toast(c.name,'+'+num+' HP');}else{c.hp=Math.max(0,c.hp-num);toast(c.name,'-'+num+' HP',c.hp<=0?'fail':'');}e.target.value='';saveState();renderCombat();}
+function showAddCombatant(){var h='<input type="text" class="search-input" id="addCombName" placeholder="Name" style="width:100%;margin-bottom:10px;"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;"><input type="number" class="search-input" id="addCombInit" placeholder="Init"><input type="number" class="search-input" id="addCombAC" placeholder="AC"><input type="number" class="search-input" id="addCombHP" placeholder="HP"></div><select class="search-input" id="addCombType" style="width:100%;"><option value="enemy">Enemy</option><option value="player">Player</option><option value="ally">Ally</option></select>';showModal('Add Combatant',h,'<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="confirmAddCombatant()">Add</button>');}
+function confirmAddCombatant(){state.combat.combatants.push({name:document.getElementById('addCombName').value||'Unknown',init:parseInt(document.getElementById('addCombInit').value)||Math.floor(Math.random()*20)+1,ac:parseInt(document.getElementById('addCombAC').value)||10,hp:parseInt(document.getElementById('addCombHP').value)||10,maxHp:parseInt(document.getElementById('addCombHP').value)||10,type:document.getElementById('addCombType').value,data:null});sortInitiative();closeModal();}
+
+// === DICE ===
+async function rollDie(sides){var r=Math.floor(Math.random()*sides)+1;var type=sides===20&&r===20?'crit':sides===20&&r===1?'fail':'';if(dddice&&dddiceReady)try{await dddice.roll([{type:'d'+sides,theme:'dddice-bees'}]);}catch(e){}showRollResult('d'+sides,r,'',type);}
+async function rollAdvantage(){var r1=Math.floor(Math.random()*20)+1,r2=Math.floor(Math.random()*20)+1;var best=Math.max(r1,r2);showRollResult('Advantage',best,'d20: '+r1+', '+r2,best===20?'crit':'');}
+async function rollDisadvantage(){var r1=Math.floor(Math.random()*20)+1,r2=Math.floor(Math.random()*20)+1;var worst=Math.min(r1,r2);showRollResult('Disadvantage',worst,'d20: '+r1+', '+r2,worst===1?'fail':'');}
+async function rollCustom(){var input=document.getElementById('customDice').value.trim();if(!input)return;var r=rollDiceString(input);showRollResult(input,r.total,r.breakdown);}
+function rollDiceString(str){var m=str.match(/^(\d+)?d(\d+)([+-]\d+)?$/i);if(!m)return{total:0,breakdown:'Invalid'};var count=parseInt(m[1])||1,sides=parseInt(m[2]),mod=parseInt(m[3])||0;var rolls=[],total=0;for(var i=0;i<count;i++){var r=Math.floor(Math.random()*sides)+1;rolls.push(r);total+=r;}total+=mod;return{total:total,breakdown:rolls.join('+')+(mod?(mod>0?'+':'')+mod:'')};}
+function showRollResult(label,total,breakdown,type){var el=document.getElementById('diceResult');if(el)el.innerHTML='<div class="dice-total '+(type||'')+'">'+total+'</div><div class="dice-breakdown">'+esc(label)+(breakdown?' ('+breakdown+')':'')+'</div>';toast(label,total,type);}
+function rollAttack(name,atk,bonus){var d20=Math.floor(Math.random()*20)+1;showRollResult(name+' '+atk,d20+bonus,'d20('+d20+')+'+bonus,d20===20?'crit':d20===1?'fail':'');}
+function rollDamage(name,dice){var r=rollDiceString(dice);showRollResult(name+' Dmg',r.total,r.breakdown);}
+function macroRoll(dice){var r=rollDiceString(dice);showRollResult(dice,r.total,r.breakdown);}
+
+// === STAT BLOCKS ===
+function showStatBlock(m){
+  var h='<div class="stat-block"><div class="stat-block-header"><div class="stat-block-name">'+esc(m.name)+'</div><div class="stat-block-meta">'+esc(m.size||'Medium')+' '+esc(m.type)+(m.alignment?', '+esc(m.alignment):'')+'</div></div>';
+  if(m.role)h+='<div style="margin-bottom:10px;"><span class="role-tag role-'+m.role+'" style="background:rgba('+(m.role==='brute'?'218,107,107':m.role==='skirmisher'?'218,144,87':m.role==='artillery'?'168,139,201':m.role==='controller'?'123,202,201':m.role==='minion'?'106,101,96':'218,184,107')+',0.2);padding:4px 10px;border-radius:10px;font-size:11px;font-weight:600;">'+m.role.toUpperCase()+(m.isMinion||m.hit_points===1?' ⚠️ 1 HP':'')+' </span></div>';
+  h+='<div class="stat-row"><span class="stat-label">AC</span> '+(m.armor_class||m.ac||10)+'</div>';
+  h+='<div class="stat-row"><span class="stat-label">HP</span> '+(m.hit_points||m.hp||10)+(m.hit_dice?' ('+esc(m.hit_dice)+')':'')+'</div>';
+  h+='<div class="stat-row"><span class="stat-label">Speed</span> '+formatSpeed(m.speed)+'</div>';
+  h+='<div class="ability-grid">';
+  ['strength','dexterity','constitution','intelligence','wisdom','charisma'].forEach(ab=>{var sc=m[ab]||10;var mod=Math.floor((sc-10)/2);h+='<div class="ability-item" onclick="rollSave(\''+esc(m.name)+'\',\''+ab+'\','+mod+')"><div class="ability-label">'+ab.slice(0,3).toUpperCase()+'</div><div class="ability-score">'+sc+'</div><div class="ability-mod">'+(mod>=0?'+':'')+mod+'</div></div>';});
+  h+='</div>';
+  if(m.saving_throws)h+='<div class="stat-row"><span class="stat-label">Saves</span> '+esc(m.saving_throws)+'</div>';
+  if(m.senses)h+='<div class="stat-row"><span class="stat-label">Senses</span> '+esc(m.senses)+'</div>';
+  if(m.languages)h+='<div class="stat-row"><span class="stat-label">Languages</span> '+esc(m.languages)+'</div>';
+  if(m.cr!==undefined)h+='<div class="stat-row"><span class="stat-label">CR</span> '+formatCR(m.cr)+'</div>';
+  var traits=m.traits||m.special_abilities||[];
+  if(traits.length){h+='<div class="action-section"><div class="action-title">Traits</div>';traits.forEach(t=>{h+='<div class="trait-block"><span class="trait-name">'+esc(t.name)+'.</span> '+parseMacros(t.desc)+'</div>';});h+='</div>';}
+  if(m.actions?.length){h+='<div class="action-section"><div class="action-title">Actions</div>';m.actions.forEach(a=>{h+='<div class="action-block"><span class="action-name">'+esc(a.name)+'.</span> ';var atk=a.desc?.match(/\+(\d+) to hit/i),dmg=a.desc?.match(/(\d+d\d+(?:[+-]\d+)?)/gi);if(atk)h+='<button class="action-btn atk" onclick="rollAttack(\''+esc(m.name)+'\',\''+esc(a.name)+'\','+atk[1]+')">+'+atk[1]+'</button>';if(dmg)dmg.slice(0,2).forEach(d=>{h+='<button class="action-btn dmg" onclick="rollDamage(\''+esc(a.name)+'\',\''+d+'\')">'+d+'</button>';});h+='<div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">'+parseMacros(a.desc)+'</div></div>';});h+='</div>';}
+  if(m.bonus_actions?.length){h+='<div class="action-section"><div class="action-title" style="color:var(--green);">Bonus Actions</div>';m.bonus_actions.forEach(a=>{h+='<div class="action-block"><span class="action-name">'+esc(a.name)+'.</span> '+parseMacros(a.desc)+'</div>';});h+='</div>';}
+  if(m.reactions?.length){h+='<div class="action-section"><div class="action-title" style="color:var(--cyan);">Reactions</div>';m.reactions.forEach(a=>{h+='<div class="action-block"><span class="action-name">'+esc(a.name)+'.</span> '+parseMacros(a.desc)+'</div>';});h+='</div>';}
+  if(m.tactics)h+='<div style="margin-top:14px;padding:12px;background:rgba(218,184,107,0.1);border-radius:var(--radius);border-left:3px solid var(--yellow);"><strong style="color:var(--yellow);">Tactics:</strong> '+esc(m.tactics)+'</div>';
+  h+='</div>';
+  showModal(m.name,h,'<button class="btn" onclick="closeModal()">Close</button><button class="btn btn-primary" onclick="addModalToCombat()">⚔️ Combat</button>');
+  window.modalCreature=m;
+}
+function addModalToCombat(){if(window.modalCreature){addToCombat(window.modalCreature);closeModal();}}
+function rollSave(name,ab,mod){var d20=Math.floor(Math.random()*20)+1;toast(name+' '+ab.slice(0,3).toUpperCase(),d20+mod,d20===20?'crit':d20===1?'fail':'');}
+function showItemDetail(item){var color={'common':'#6a6560','uncommon':'#8bc98b','rare':'#7eb8da','very rare':'#a88bc9','legendary':'#dab86b'}[(item.rarity||'common').toLowerCase()]||'#6a6560';var h='<div style="border-left:4px solid '+color+';padding-left:16px;"><div style="font-size:11px;color:'+color+';text-transform:uppercase;margin-bottom:8px;">'+esc(item.rarity||'Common')+' '+esc(item.type||'Item')+'</div>';if(item.value)h+='<div style="color:var(--yellow);font-weight:600;margin-bottom:10px;">'+esc(item.value)+'</div>';if(item.summary)h+='<div style="padding:10px 14px;background:rgba(201,168,124,0.1);border-radius:8px;margin-bottom:14px;font-weight:500;color:var(--accent);">'+parseMacros(item.summary)+'</div>';if(item.desc)h+='<div style="line-height:1.7;color:var(--text-secondary);">'+parseMacros(item.desc)+'</div>';h+='</div>';showModal(item.name,h,'<button class="btn" onclick="closeModal()">Close</button>');}
+
+// === GENERATE ===
+function setGenType(type){if(type==='dungeon'){openDungeonWizard();return;}if(type==='encounter'){openEncounterWizard();return;}currentGenType=type;document.querySelectorAll('.gen-type-btn').forEach(b=>b.classList.toggle('active',b.dataset.type===type));}
+async function generateContent(){var apiKey=document.getElementById('apiKey').value.trim();if(!apiKey){alert('Enter API key');return;}var prompt=document.getElementById('genPrompt').value.trim();if(!prompt){alert('Enter description');return;}var el=document.getElementById('genProgress');el.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><div class="spinner"></div> Generating...</div>';var genPrompt='Create a D&D 5e '+currentGenType+': "'+prompt+'".\n\n';if(currentGenType==='monster'||currentGenType==='npc')genPrompt+='Return JSON: {"name":"...","size":"Medium","type":"humanoid","armor_class":14,"hit_points":30,"speed":{"walk":30},"strength":14,"dexterity":12,"constitution":14,"intelligence":10,"wisdom":10,"charisma":8,"cr":2,"actions":[{"name":"Attack","desc":"Melee: +4 to hit. Hit: 7 (1d8+3) damage."}]}';else if(currentGenType==='item'||currentGenType==='loot')genPrompt+='Return JSON: {"name":"...","type":"weapon","rarity":"uncommon","value":"500 gp","summary":"Effect","desc":"Description"}';else if(currentGenType==='spell')genPrompt+='Return JSON: {"name":"...","level_int":2,"school":"Evocation","casting_time":"1 action","range":"60 feet","components":"V, S","duration":"Instantaneous","desc":"Description"}';else if(currentGenType==='location')genPrompt+='Return JSON: {"name":"...","type":"location","readAloud":"...","notes":"..."}';var result=await callClaude(apiKey,genPrompt,2000);if(result){state.library.unshift({type:currentGenType,name:result.name,source:'Generated',data:result});el.innerHTML='✅ '+result.name;if(currentGenType==='monster'||currentGenType==='npc')showStatBlock(result);else showItemDetail(result);saveState();renderLibrary();}else el.innerHTML='❌ Failed';}
+
+// === UI ===
+function openToolsTab(tab){document.querySelectorAll('.tools-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));document.querySelectorAll('.tools-content').forEach(c=>c.classList.toggle('active',c.id==='tab-'+tab));}
+function showModal(title,body,footer){document.getElementById('modalTitle').innerHTML=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modalFooter').innerHTML=footer||'';document.getElementById('modalOverlay').classList.add('show');document.getElementById('modalContainer').classList.remove('modal-lg');}
+function closeModal(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('modalOverlay').classList.remove('show');}
+function toast(title,value,type){var t=document.createElement('div');t.className='toast '+(type||'');t.innerHTML='<div class="toast-title">'+esc(title)+'</div><div class="toast-value">'+value+'</div>';document.getElementById('toastContainer').appendChild(t);setTimeout(()=>t.remove(),2500);}
+function togglePanel(panel){document.querySelectorAll('.mobile-nav button').forEach(b=>b.classList.remove('active'));event.currentTarget.classList.add('active');document.getElementById('leftPanel').classList.remove('show');document.getElementById('rightPanel').classList.remove('show');if(panel==='left')document.getElementById('leftPanel').classList.add('show');else if(panel==='right')document.getElementById('rightPanel').classList.add('show');else if(panel==='canvas')setView('canvas');else if(panel==='detail')setView('detail');}
+function exportData(){var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sceneplanner-'+new Date().toISOString().split('T')[0]+'.json';a.click();}
+function clearAllData(){if(!confirm('Delete ALL data?'))return;if(!confirm('Export first! Continue?'))return;localStorage.removeItem('sceneplanner3');state={nodes:{},rootNodes:[],library:[],combat:{combatants:[],turn:0,round:1},view:'canvas',threads:[]};renderTree();renderCanvas();renderLibrary();renderCombat();toast('Cleared','Done');}
+function importData(){var h='<input type="file" id="importFile" accept=".json"><div id="importStatus" style="margin-top:10px;"></div>';showModal('Import',h,'<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="doImport()">Import</button>');}
+function doImport(){var file=document.getElementById('importFile').files[0];if(!file)return;var reader=new FileReader();reader.onload=function(e){try{state=JSON.parse(e.target.result);state.nodes=state.nodes||{};state.rootNodes=state.rootNodes||[];state.library=state.library||[];state.combat=state.combat||{combatants:[],turn:0,round:1};state.threads=state.threads||[];saveState();renderTree();renderCanvas();renderLibrary();renderCombat();closeModal();toast('Imported','Success!');}catch(err){document.getElementById('importStatus').innerHTML='<span style="color:var(--red)">'+esc(err.message)+'</span>';}};reader.readAsText(file);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+init();
+</script>
+</body>
+</html>
